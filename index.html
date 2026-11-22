@@ -342,7 +342,7 @@ async function saveCheckin(rec){
 }
 
 const READONLY = new URLSearchParams(location.search).get('view') === '1';
-const ADMINS = ["אבישי","ליאל","הילה"];
+const ADMINS = ["אבישי","ליאל","הילה","בן"];
 const HOURS_ADMINS = ["אבישי","הילה"];
 const isHoursAdmin = () => HOURS_ADMINS.includes(USER);
 let USER = localStorage.getItem('vas:user') || '';
