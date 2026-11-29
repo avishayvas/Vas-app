@@ -281,8 +281,8 @@ main { padding: 14px 14px 150px; max-width: 760px; margin: 0 auto; }  /* מרו�
   <div class="login-box">
     <div class="vas-brand" style="font-size:26px">VAS <span>SECURITY</span></div>
     <div class="vas-sub" style="margin:4px 0 16px">VAS Security Technology LTD · כניסה למערכת</div>
-    <label>אימייל</label>
-    <input id="li_email" type="email" inputmode="email" autocomplete="username" dir="ltr">
+    <label>אימייל או מספר טלפון</label>
+    <input id="li_email" type="text" autocomplete="username" autocapitalize="none" dir="ltr">
     <label>סיסמה</label>
     <input id="li_pass" type="password" autocomplete="current-password" dir="ltr" onkeydown="if(event.key==='Enter')doLogin()">
     <div class="login-err" id="li_err"></div>
@@ -420,18 +420,23 @@ function setConn(on){ connEl.textContent = on ? '● מסונכרן' : '● לא
 const auth = firebase.auth();
 let authUser = null;
 let unsubData = null;
+/* כניסה עם מספר טלפון במקום מייל: המספר הופך לכתובת פנימית (בלי תיבת דואר ובלי SMS) */
+const PHONE_DOMAIN = '@tel.s-vsecurity.com';
+const isPhoneLogin = em => String(em||'').toLowerCase().endsWith(PHONE_DOMAIN);
+function loginId(v){ v = String(v||'').trim(); if (v.includes('@')) return v; const d = v.replace(/\D/g,'').replace(/^972/,'0'); return /^0\d{8,9}$/.test(d) ? d + PHONE_DOMAIN : v; }
+const loginLabel = em => isPhoneLogin(em) ? String(em).split('@')[0] : (em||'');
 function doLogin(){
-  const em = document.getElementById('li_email').value.trim();
+  const em = loginId(document.getElementById('li_email').value);
   const pw = document.getElementById('li_pass').value;
   const errEl = document.getElementById('li_err');
   errEl.textContent = '';
-  if (!em || !pw){ errEl.textContent = 'נא למלא אימייל וסיסמה'; return; }
+  if (!em || !pw){ errEl.textContent = 'נא למלא אימייל או טלפון, וסיסמה'; return; }
   errEl.textContent = 'מתחבר…'; errEl.style.color = '#6B7080';
   auth.signInWithEmailAndPassword(em, pw).catch(e => {
     errEl.style.color = '#C4625C';
     errEl.textContent =
       e.code === 'auth/operation-not-allowed' ? 'שיטת Email/Password לא הופעלה עדיין ב-Firebase' :
-      (e.code === 'auth/invalid-credential' || e.code === 'auth/wrong-password' || e.code === 'auth/user-not-found' || e.code === 'auth/invalid-email') ? 'אימייל או סיסמה שגויים' :
+      (e.code === 'auth/invalid-credential' || e.code === 'auth/wrong-password' || e.code === 'auth/user-not-found' || e.code === 'auth/invalid-email') ? 'פרטי הכניסה או הסיסמה שגויים' :
       e.code === 'auth/too-many-requests' ? 'יותר מדי ניסיונות — נסו שוב בעוד כמה דקות' :
       'שגיאת התחברות: ' + (e.code || '');
   });
@@ -706,8 +711,9 @@ function showHelp(key){
 }
 function closeHelp(){ document.getElementById('helpRoot').innerHTML = ''; }
 function forgotPassword(){
-  const em = document.getElementById('li_email').value.trim();
+  const em = loginId(document.getElementById('li_email').value);
   const errEl = document.getElementById('li_err');
+  if (isPhoneLogin(em)){ errEl.style.color = '#C4625C'; errEl.textContent = 'בכניסה עם טלפון אין איפוס במייל — פנו למנהל לקבלת סיסמה חדשה'; return; }
   if (!em){ errEl.style.color = '#C4625C'; errEl.textContent = 'הזינו אימייל למעלה ואז לחצו "שכחתי סיסמה"'; return; }
   auth.sendPasswordResetEmail(em).then(() => {
     errEl.style.color = '#5C9A7A';
@@ -741,8 +747,8 @@ async function createLogin(memberId){
   if (!isAdmin()){ toastMsg('יצירת כניסות למנהלים בלבד'); return; }
   const m = S.team.find(x=>x.id===memberId); if (!m) return;
   const emEl = document.getElementById('mf_email');
-  const em = (emEl ? emEl.value : (m.email || '')).trim();
-  if (!em){ toastMsg('קודם מלאו אימייל לאיש הצוות'); return; }
+  const em = loginId(emEl ? emEl.value : (m.email || ''));
+  if (!em){ toastMsg('קודם מלאו אימייל או טלפון לכניסה'); return; }
   const pw = prompt('סיסמה ראשונית עבור ' + m.name + ' (לפחות 6 תווים):');
   if (!pw) return;
   try {
@@ -750,7 +756,7 @@ async function createLogin(memberId){
     await sec.auth().createUserWithEmailAndPassword(em, pw);
     await sec.auth().signOut();
     m.email = em;
-    pushLog('יצר כניסה עבור ' + m.name + ' (' + em + ')');
+    pushLog('יצר כניסה עבור ' + m.name + ' (' + loginLabel(em) + ')');
     await persist();
     closeModal(); render();
     toastMsg('הכניסה נוצרה ✓ מסרו ל' + m.name + ' את הפרטים');
@@ -1341,7 +1347,7 @@ function alertsAdminCard(){
   const team = (S.team||[]).filter(m => !HOURS_ADMINS.includes(m.name) && m.kind !== 'קבלן' && !/קבלן/.test(m.role||''));
   const ex = (ALERTS.exempt||{})[today()] || {};
   const rows = team.map(m => ({ m, st: strikesOf(m.name), red: (ALERTS.red||{})[m.name] }));
-  const noEmail = team.filter(m => !m.email);
+  const noEmail = team.filter(m => !m.email || isPhoneLogin(m.email));
   const anyAlerts = rows.some(r => r.st.length);
   return `<div class="card">
     <div class="card-title">🔔 התרעות נוכחות (30 יום)</div>
@@ -2247,7 +2253,7 @@ function renderSettings(){
       <div class="card-title">משתמש נוכחי ${helpBtn('perms')}</div>
       <div class="settings-row" style="cursor:default">
         <div><div class="settings-name">${esc(USER||'לא משויך')}</div>
-        <div class="settings-sub" dir="ltr" style="text-align:right">${authUser?esc(authUser.email):''}</div>
+        <div class="settings-sub" dir="ltr" style="text-align:right">${authUser?esc(loginLabel(authUser.email)):''}</div>
         <div class="settings-sub">${USER?(isAdmin()?'מנהל — הרשאות מלאות':'הרשאות עדכון בלבד (ללא מחיקה)'):'האימייל לא משויך לאיש צוות'}</div></div>
         <div style="display:flex;gap:6px;flex-shrink:0">
           <button class="btn-mini" style="background:#6C8FB3" onclick="changeMyPassword()">🔑 סיסמה</button>
@@ -2423,7 +2429,7 @@ function openMemberForm(id){
   modalShell(m?'עריכת איש צוות':'איש צוות חדש', `
     <label>שם *</label><input id="mf_name" value="${esc(f.name)}">
     <label>תפקיד</label><input id="mf_role" value="${esc(f.role)}">
-    <label>אימייל כניסה</label><input id="mf_email" value="${esc(f.email||'')}" inputmode="email" dir="ltr" placeholder="igor@vas-sec.co.il">
+    <label>אימייל או טלפון לכניסה</label><input id="mf_email" value="${esc(loginLabel(f.email))}" dir="ltr" placeholder="name@s-vsecurity.com או 050-0000000">
     <label>טלפון (לנדנודים בוואטסאפ)</label><input id="mf_phone" value="${esc(f.phone||'')}" inputmode="tel" placeholder="050-0000000">
     <label>סוג</label>
     <select id="mf_kind"><option value="עובד"${f.kind==='עובד'?' selected':''}>עובד</option><option value="קבלן"${f.kind==='קבלן'?' selected':''}>קבלן משנה</option></select>
@@ -2439,7 +2445,7 @@ async function saveMember(id){
   const m = id ? S.team.find(x=>x.id===id) : { id: uid() };
   m.name = name;
   m.role = document.getElementById('mf_role').value.trim();
-  m.email = (document.getElementById('mf_email')||{value:''}).value.trim();
+  m.email = loginId((document.getElementById('mf_email')||{value:''}).value);
   m.phone = (document.getElementById('mf_phone')||{value:''}).value.trim();
   m.kind = document.getElementById('mf_kind').value;
   if (!id) S.team.push(m);

@@ -156,7 +156,7 @@ function decodeFields(f){ const o = {}; Object.keys(f).forEach(k => o[k] = decod
 
 function loadTeam(){
   const d = fsGet('vas/punch', ['team']) || {};
-  return (d.team || []).filter(m => m && m.email && m.name && NOT_CHECKED.indexOf(m.name) < 0 && MANAGERS.indexOf(String(m.email).trim().toLowerCase()) < 0 && m.kind !== 'קבלן' && !/קבלן/.test(m.role || ''))
+  return (d.team || []).filter(m => m && m.email && !/@tel\.s-vsecurity\.com$/i.test(String(m.email).trim()) && m.name && NOT_CHECKED.indexOf(m.name) < 0 && MANAGERS.indexOf(String(m.email).trim().toLowerCase()) < 0 && m.kind !== 'קבלן' && !/קבלן/.test(m.role || ''))
     .map(m => ({ name: m.name, email: String(m.email).trim() }));
 }
 function loadCheckins(){
