@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1B1F2A">
+<meta name="theme-color" content="#1F2A37">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="VAS">
@@ -11,31 +11,31 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <title>VAS Security Technology LTD · ניהול פרויקטים</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231B1F2A'/><text x='50' y='68' font-size='48' font-weight='900' text-anchor='middle' fill='%23C9962E' font-family='Arial'>V</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231F2A37'/><text x='50' y='68' font-size='48' font-weight='900' text-anchor='middle' fill='%234A7FB5' font-family='Arial'>V</text></svg>">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap');
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html { scroll-behavior: smooth; }
 body {
   font-family: 'Heebo', sans-serif;
-  background: #F5F3ED;
+  background: #F4F6F8;
   min-height: 100vh;
-  color: #1B1F2A;
+  color: #1F2A37;
   padding-bottom: 84px;
 }
 .vas-header {
-  background: #1B1F2A; color: #fff;
+  background: #1F2A37; color: #fff;
   padding: 14px 18px 12px;
   display: flex; justify-content: space-between; align-items: center;
   position: sticky; top: 0; z-index: 20;
 }
-.vas-brand { font-weight: 900; font-size: 21px; letter-spacing: 1px; color: #C9962E; }
+.vas-brand { font-weight: 800; font-size: 21px; letter-spacing: 1px; color: #A9C8E8; }
 .vas-brand span { color: #fff; font-weight: 300; font-size: 15px; letter-spacing: 3px; }
 .vas-sub { font-size: 12px; color: #9AA0AE; margin-top: 1px; }
 .vas-side { text-align: left; }
-.vas-date { font-size: 13px; color: #C9962E; font-weight: 600; }
+.vas-date { font-size: 13px; color: #A9C8E8; font-weight: 600; }
 .conn { font-size: 11px; font-weight: 700; }
-.conn.on { color: #5CB87A; } .conn.off { color: #D64545; }
+.conn.on { color: #5CB87A; } .conn.off { color: #C4625C; }
 main { padding: 14px 14px 150px; max-width: 760px; margin: 0 auto; }  /* מרווח לתפריט התחתון ולכפתור הצף */
 
 .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
@@ -43,152 +43,152 @@ main { padding: 14px 14px 150px; max-width: 760px; margin: 0 auto; }  /* מרו�
 .kpi-value { font-size: 28px; font-weight: 800; line-height: 1; }
 .kpi-label { font-size: 12px; color: #6B7080; margin-top: 4px; font-weight: 500; }
 .kpi-sub { font-size: 11px; font-weight: 800; margin-top: 3px; }
-.kpi-alert { background: #FDF1F1; animation: kpiPulse 2s ease-in-out infinite; }
+.kpi-alert { background: #FBF3F2; }
 @keyframes kpiPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(214,69,69,.0); } 50% { box-shadow: 0 0 0 4px rgba(214,69,69,.22); } }
-.stale-card { border: 1.5px solid #F0C6C6; background: #FFF8F8; }
-.stale-row { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid #F3DCDC; cursor: pointer; }
+.stale-card { border: 1.5px solid #EBD3D0; background: #FCF7F6; }
+.stale-row { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid #F0E0DE; cursor: pointer; }
 .stale-row:first-of-type { border-top: none; }
-.stale-days { flex: 0 0 46px; height: 46px; border-radius: 10px; background: #D64545; color: #fff; font-weight: 900; font-size: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+.stale-days { flex: 0 0 46px; height: 46px; border-radius: 10px; background: #C4625C; color: #fff; font-weight: 900; font-size: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
 .stale-days small { font-size: 10px; font-weight: 600; margin-top: 2px; }
 .stale-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 13px; }
-.stale-body span { font-size: 12px; color: #8A5050; }
+.stale-body span { font-size: 12px; color: #8A6460; }
 
 .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(27,31,42,.07); }
 .card-title { font-weight: 700; font-size: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
-.urgent-title { color: #D64545; }
+.urgent-title { color: #C4625C; }
 .empty { color: #8A8F9C; font-size: 14px; padding: 8px 0; text-align: center; }
 
 .proj-bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
 .proj-bar-name { width: 38%; font-size: 13px; font-weight: 600; }
-.proj-bar-track { flex: 1; background: #EFEDE6; border-radius: 6px; height: 14px; overflow: hidden; }
-.proj-bar-fill { height: 100%; background: #C9962E; border-radius: 6px; transition: width .4s; }
+.proj-bar-track { flex: 1; background: #EDF0F3; border-radius: 6px; height: 14px; overflow: hidden; }
+.proj-bar-fill { height: 100%; background: #4A7FB5; border-radius: 6px; transition: width .4s; }
 .proj-bar-num { width: 24px; text-align: center; font-weight: 700; font-size: 13px; }
 
-.mini-task { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid #F0EEE7; cursor: pointer; }
+.mini-task { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid #EDF0F3; cursor: pointer; }
 .mini-task:last-child { border-bottom: none; }
 .mini-task .dot { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
 .mini-task-title { font-size: 14px; font-weight: 600; }
 .mini-task-sub { font-size: 12px; color: #6B7080; }
 
 .filter-row { display: flex; gap: 8px; margin-bottom: 12px; overflow-x: auto; padding-bottom: 2px; }
-.filter-row select { flex: 1; min-width: 110px; padding: 9px 10px; border-radius: 10px; border: 1.5px solid #E2DFD5; background: #fff; font-family: inherit; font-size: 13px; font-weight: 500; }
+.filter-row select { flex: 1; min-width: 110px; padding: 9px 10px; border-radius: 10px; border: 1.5px solid #E2E6EB; background: #fff; font-family: inherit; font-size: 13px; font-weight: 500; }
 
 .task-card { background: #fff; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; border-inline-start: 5px solid #ccc; box-shadow: 0 1px 3px rgba(27,31,42,.07); }
 .task-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
 .task-title { font-weight: 700; font-size: 15px; cursor: pointer; flex: 1; }
 .status-chip { border: none; color: #fff; font-family: inherit; font-weight: 700; font-size: 12px; padding: 5px 12px; border-radius: 999px; cursor: pointer; flex-shrink: 0; }
 .task-meta { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 7px; font-size: 12.5px; color: #555B69; cursor: pointer; }
-.task-meta .overdue { color: #D64545; font-weight: 700; }
-.task-meta a { color: #3B6EA5; text-decoration: none; font-weight: 600; }
-.task-notes { margin-top: 6px; font-size: 12.5px; color: #6B7080; background: #FAF9F4; border-radius: 8px; padding: 6px 10px; white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere; }
+.task-meta .overdue { color: #C4625C; font-weight: 700; }
+.task-meta a { color: #6C8FB3; text-decoration: none; font-weight: 600; }
+.task-notes { margin-top: 6px; font-size: 12.5px; color: #6B7080; background: #F8F9FB; border-radius: 8px; padding: 6px 10px; white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere; }
 .task-meta span, .task-title { white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere; }
 .modal-body textarea { resize: vertical; min-height: 64px; line-height: 1.5; }
 .task-photos { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
-.task-photos img { width: 54px; height: 54px; object-fit: cover; border-radius: 8px; cursor: pointer; border: 1px solid #E2DFD5; background: #EFEDE6; }
+.task-photos img { width: 54px; height: 54px; object-fit: cover; border-radius: 8px; cursor: pointer; border: 1px solid #E2E6EB; background: #EDF0F3; }
 
-.fab { position: fixed; bottom: calc(78px + env(safe-area-inset-bottom, 0px)); inset-inline-start: 16px; z-index: 25; background: #C9962E; color: #fff; border: none; border-radius: 999px; padding: 13px 20px; font-family: inherit; font-weight: 800; font-size: 15px; box-shadow: 0 4px 14px rgba(201,150,46,.45); cursor: pointer; }
+.fab { position: fixed; bottom: calc(78px + env(safe-area-inset-bottom, 0px)); inset-inline-start: 16px; z-index: 25; background: #4A7FB5; color: #fff; border: none; border-radius: 999px; padding: 13px 20px; font-family: inherit; font-weight: 800; font-size: 15px; box-shadow: 0 4px 14px rgba(201,150,46,.45); cursor: pointer; }
 
-.vas-nav { position: fixed; bottom: 0; inset-inline: 0; z-index: 30; background: #1B1F2A; display: flex; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
+.vas-nav { position: fixed; bottom: 0; inset-inline: 0; z-index: 30; background: #1F2A37; display: flex; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); }
 .vas-nav-btn { flex: 1; background: none; border: none; color: #8A8F9C; font-family: inherit; font-size: 11px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; cursor: pointer; border-radius: 10px; }
 .vas-nav-btn .ic { font-size: 19px; }
-.vas-nav-btn.active { color: #C9962E; }
+.vas-nav-btn.active { color: #4A7FB5; }
 
 .modal-overlay { position: fixed; inset: 0; background: rgba(27,31,42,.55); z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
 .modal { background: #fff; width: 100%; max-width: 560px; max-height: 92vh; border-radius: 18px 18px 0 0; display: flex; flex-direction: column; animation: slideUp .22s ease; }
 @keyframes slideUp { from { transform: translateY(40px); opacity: .5; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .modal { animation: none; } }
-.modal-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid #EFEDE6; font-weight: 800; font-size: 16px; }
+.modal-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid #EDF0F3; font-weight: 800; font-size: 16px; }
 .modal-header button { background: none; border: none; font-size: 18px; cursor: pointer; color: #6B7080; padding: 4px 8px; }
 .modal-body { padding: 14px 16px 24px; overflow-y: auto; }
 .modal-body label { display: block; font-size: 12.5px; font-weight: 700; color: #555B69; margin: 12px 0 4px; }
 .modal-body label:first-child { margin-top: 0; }
-.modal-body input, .modal-body select, .modal-body textarea { width: 100%; padding: 10px 12px; border: 1.5px solid #E2DFD5; border-radius: 10px; font-family: inherit; font-size: 14px; background: #FBFAF7; }
-.modal-body input:focus, .modal-body select:focus, .modal-body textarea:focus { outline: 2px solid #C9962E; border-color: #C9962E; }
+.modal-body input, .modal-body select, .modal-body textarea { width: 100%; padding: 10px 12px; border: 1.5px solid #E2E6EB; border-radius: 10px; font-family: inherit; font-size: 14px; background: #F9FAFB; }
+.modal-body input:focus, .modal-body select:focus, .modal-body textarea:focus { outline: 2px solid #4A7FB5; border-color: #4A7FB5; }
 .form-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .form-actions { display: flex; gap: 10px; margin-top: 18px; }
-.btn-primary { flex: 1; background: #1B1F2A; color: #fff; border: none; border-radius: 10px; padding: 12px; font-family: inherit; font-weight: 800; font-size: 15px; cursor: pointer; }
+.btn-primary { flex: 1; background: #1F2A37; color: #fff; border: none; border-radius: 10px; padding: 12px; font-family: inherit; font-weight: 800; font-size: 15px; cursor: pointer; }
 .btn-primary:disabled { opacity: .4; }
-.btn-secondary { flex: 1; background: #EFEDE6; color: #1B1F2A; border: none; border-radius: 10px; padding: 12px; font-family: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
-.btn-danger { background: #FBEAEA; color: #D64545; border: none; border-radius: 10px; padding: 12px 16px; font-family: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
-.btn-mini { background: #C9962E; color: #fff; border: none; border-radius: 8px; padding: 5px 12px; font-family: inherit; font-weight: 700; font-size: 12px; cursor: pointer; }
+.btn-secondary { flex: 1; background: #EDF0F3; color: #1F2A37; border: none; border-radius: 10px; padding: 12px; font-family: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
+.btn-danger { background: #FAF0EF; color: #C4625C; border: none; border-radius: 10px; padding: 12px 16px; font-family: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
+.btn-mini { background: #4A7FB5; color: #fff; border: none; border-radius: 8px; padding: 5px 12px; font-family: inherit; font-weight: 700; font-size: 12px; cursor: pointer; }
 
 .cr-sum { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 12px 0 10px; }
-.cr-pill { --uc: #1B1F2A; background: #fff; border: 1.5px solid #E2DFD5; border-radius: 10px; padding: 6px 2px; font-family: inherit; font-size: 11.5px; font-weight: 700; color: #555B69; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
+.cr-pill { --uc: #1F2A37; background: #fff; border: 1.5px solid #E2E6EB; border-radius: 10px; padding: 6px 2px; font-family: inherit; font-size: 11.5px; font-weight: 700; color: #555B69; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
 .cr-pill b { font-size: 18px; color: var(--uc); line-height: 1.1; }
-.cr-pill.on { border-color: var(--uc); box-shadow: 0 0 0 1px var(--uc) inset; background: #FAF8F2; }
+.cr-pill.on { border-color: var(--uc); box-shadow: 0 0 0 1px var(--uc) inset; background: #F8F9FB; }
 .cr-list { display: flex; flex-direction: column; gap: 8px; max-height: 520px; overflow-y: auto; }
-.cr-row { background: #FAF9F4; border: 1px solid #ECE9DF; border-inline-start: 5px solid #ccc; border-radius: 10px; padding: 9px 11px; cursor: pointer; }
+.cr-row { background: #F8F9FB; border: 1px solid #E8EBEF; border-inline-start: 5px solid #ccc; border-radius: 10px; padding: 9px 11px; cursor: pointer; }
 .cr-top { display: flex; align-items: center; gap: 8px; }
 .cr-urg { color: #fff; font-size: 11px; font-weight: 800; border-radius: 10px; padding: 2px 9px; flex-shrink: 0; }
 .cr-client { font-weight: 800; font-size: 14px; flex: 1; min-width: 0; }
 .cr-branch { font-weight: 600; color: #555B69; }
 .cr-date { font-size: 11.5px; color: #8A8F9C; flex-shrink: 0; }
-.cr-fault { font-size: 13px; color: #1B1F2A; margin: 5px 0 4px; white-space: pre-wrap; word-break: break-word; }
+.cr-fault { font-size: 13px; color: #1F2A37; margin: 5px 0 4px; white-space: pre-wrap; word-break: break-word; }
 .cr-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: #555B69; }
 .cr-st { font-weight: 700; }
-.bill-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid #EFEDE6; cursor: pointer; }
+.bill-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid #EDF0F3; cursor: pointer; }
 .bill-row:first-of-type { border-top: none; }
 .bill-main { flex: 1; min-width: 0; }
 .bill-what { font-weight: 700; font-size: 13.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
 .bill-sub { font-size: 11.5px; color: #8A8F9C; margin-top: 2px; }
 .bill-btns { display: flex; gap: 6px; flex-shrink: 0; }
-.arch-month { font-size: 12px; font-weight: 800; color: #C9962E; margin: 12px 0 2px; border-bottom: 1px solid #EFE6CF; padding-bottom: 3px; }
+.arch-month { font-size: 12px; font-weight: 800; color: #4A7FB5; margin: 12px 0 2px; border-bottom: 1px solid #D9E5F1; padding-bottom: 3px; }
 .wl-daynav { display: flex; align-items: center; gap: 4px; }
-.wl-daynav input { padding: 4px 6px; border: 1.5px solid #E2DFD5; border-radius: 8px; font-family: inherit; font-size: 13px; }
+.wl-daynav input { padding: 4px 6px; border: 1.5px solid #E2E6EB; border-radius: 8px; font-family: inherit; font-size: 13px; }
 .wl-st-sum { display: flex; gap: 8px; flex-wrap: wrap; margin: 2px 0 8px; font-size: 12.5px; font-weight: 800; }
 .wl-st-sum span { padding: 4px 10px; border-radius: 20px; }
-.wl-st-sum .ok { background: #EAF5EC; color: #2C6E48; } .wl-st-sum .no { background: #FDECEC; color: #B23A3A; } .wl-st-sum .crew { background: #EEF3FA; color: #2B4E77; }
+.wl-st-sum .ok { background: #EAF5EC; color: #417A5E; } .wl-st-sum .no { background: #FAF0EF; color: #A24F4A; } .wl-st-sum .crew { background: #EEF3FA; color: #3A5E86; }
 .wl-st { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; margin-bottom: 6px; cursor: pointer; }
-.wl-st.ok { background: #F3FAF4; } .wl-st.no { background: #FFF3F3; } .wl-st.crew { background: #F3F7FC; }
+.wl-st.ok { background: #F3FAF4; } .wl-st.no { background: #FCF7F6; } .wl-st.crew { background: #F3F7FC; }
 .wl-st-ic { flex: 0 0 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 13px; color: #fff; }
-.wl-st.ok .wl-st-ic { background: #3E8E5A; } .wl-st.no .wl-st-ic { background: #D64545; } .wl-st.crew .wl-st-ic { background: #3B6EA5; font-size: 12px; }
+.wl-st.ok .wl-st-ic { background: #5C9A7A; } .wl-st.no .wl-st-ic { background: #C4625C; } .wl-st.crew .wl-st-ic { background: #6C8FB3; font-size: 12px; }
 .wl-st-name { font-weight: 800; font-size: 14px; flex: 0 0 auto; }
 .wl-st-note { font-size: 12px; color: #555B69; flex: 1; min-width: 0; }
-.wl-st-note a { color: #2A6FDB; font-weight: 700; cursor: pointer; }
-.wl-st.no .wl-st-note { color: #B23A3A; font-weight: 700; }
-.al-row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: #FAF9F4; margin-bottom: 6px; }
-.al-row.red { background: #FDECEC; border: 1.5px solid #D64545; }
+.wl-st-note a { color: #4A7FB5; font-weight: 700; cursor: pointer; }
+.wl-st.no .wl-st-note { color: #A24F4A; font-weight: 700; }
+.al-row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: #F8F9FB; margin-bottom: 6px; }
+.al-row.red { background: #FAF0EF; border: 1.5px solid #C4625C; }
 .al-name { font-weight: 800; min-width: 64px; }
 .al-n { flex: 1; font-size: 13px; font-weight: 700; display: flex; flex-direction: column; }
 .al-n small { font-size: 11px; color: #8A8F9C; font-weight: 500; }
 .al-btns { display: flex; gap: 5px; flex-shrink: 0; }
 .photo-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
 .photo-thumb { position: relative; }
-.photo-thumb img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; border: 1px solid #E2DFD5; }
-.photo-thumb button { position: absolute; top: -6px; inset-inline-end: -6px; background: #D64545; color: #fff; border: none; border-radius: 50%; width: 20px; height: 20px; font-size: 11px; cursor: pointer; }
-.photo-add { width: 64px; height: 64px; border: 2px dashed #C9962E; background: #FBF7EE; border-radius: 10px; font-size: 22px; cursor: pointer; }
+.photo-thumb img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; border: 1px solid #E2E6EB; }
+.photo-thumb button { position: absolute; top: -6px; inset-inline-end: -6px; background: #C4625C; color: #fff; border: none; border-radius: 50%; width: 20px; height: 20px; font-size: 11px; cursor: pointer; }
+.photo-add { width: 64px; height: 64px; border: 2px dashed #4A7FB5; background: #F2F6FA; border-radius: 10px; font-size: 22px; cursor: pointer; }
 
 .toggle-row { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; margin: 10px 0; cursor: pointer; }
-.toggle-row input { width: auto !important; accent-color: #C9962E; transform: scale(1.2); }
+.toggle-row input { width: auto !important; accent-color: #4A7FB5; transform: scale(1.2); }
 
-.report-preview { background: #F0EEE7; border-radius: 10px; padding: 12px; margin-top: 10px; font-family: inherit; font-size: 13px; white-space: pre-wrap; word-break: break-word; max-height: 260px; overflow-y: auto; direction: rtl; text-align: right; }
+.report-preview { background: #EDF0F3; border-radius: 10px; padding: 12px; margin-top: 10px; font-family: inherit; font-size: 13px; white-space: pre-wrap; word-break: break-word; max-height: 260px; overflow-y: auto; direction: rtl; text-align: right; }
 
-.settings-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid #F0EEE7; cursor: pointer; }
+.settings-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid #EDF0F3; cursor: pointer; }
 .settings-row:last-child { border-bottom: none; }
 .settings-row.inactive { opacity: .45; }
 .settings-name { font-weight: 700; font-size: 14px; }
 .settings-sub { font-size: 12px; color: #6B7080; }
-.settings-badge { font-size: 11px; background: #EFEDE6; padding: 3px 10px; border-radius: 999px; font-weight: 700; color: #555B69; }
-.team-kind { font-size: 12px; font-weight: 800; color: #C9962E; margin: 10px 0 2px; letter-spacing: .5px; }
+.settings-badge { font-size: 11px; background: #EDF0F3; padding: 3px 10px; border-radius: 999px; font-weight: 700; color: #555B69; }
+.team-kind { font-size: 12px; font-weight: 800; color: #4A7FB5; margin: 10px 0 2px; letter-spacing: .5px; }
 
-.toast { position: fixed; bottom: 140px; inset-inline: 0; margin: 0 auto; width: fit-content; max-width: 90vw; background: #1B1F2A; color: #fff; padding: 10px 22px; border-radius: 999px; font-size: 14px; font-weight: 700; z-index: 60; box-shadow: 0 4px 14px rgba(0,0,0,.3); display: none; }
+.toast { position: fixed; bottom: 140px; inset-inline: 0; margin: 0 auto; width: fit-content; max-width: 90vw; background: #1F2A37; color: #fff; padding: 10px 22px; border-radius: 999px; font-size: 14px; font-weight: 700; z-index: 60; box-shadow: 0 4px 14px rgba(0,0,0,.3); display: none; }
 
 .photo-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.92); z-index: 70; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 14px; }
 .photo-overlay img { max-width: 94vw; max-height: 80vh; border-radius: 10px; }
 .photo-overlay div { color: #fff; font-weight: 700; cursor: pointer; }
 
-.help-q { display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:50%; border:1.5px solid #C9962E; background:#FBF7EE; color:#C9962E; font-weight:800; font-size:12px; cursor:pointer; padding:0; line-height:1; flex-shrink:0; margin-inline-start:6px; vertical-align:middle; }
-.login-screen { position: fixed; inset: 0; background: #1B1F2A; z-index: 100; display: none; align-items: center; justify-content: center; padding: 20px; }
+.help-q { display:inline-flex; align-items:center; justify-content:center; width:20px; height:20px; border-radius:50%; border:1.5px solid #4A7FB5; background:#F2F6FA; color:#4A7FB5; font-weight:800; font-size:12px; cursor:pointer; padding:0; line-height:1; flex-shrink:0; margin-inline-start:6px; vertical-align:middle; }
+.login-screen { position: fixed; inset: 0; background: #1F2A37; z-index: 100; display: none; align-items: center; justify-content: center; padding: 20px; }
 .login-box { background: #fff; border-radius: 16px; padding: 26px 22px; width: 100%; max-width: 380px; text-align: center; }
 .login-box label { display: block; text-align: right; font-size: 12.5px; font-weight: 700; color: #555B69; margin: 12px 0 4px; }
-.login-box input { width: 100%; padding: 12px; border: 1.5px solid #E2DFD5; border-radius: 10px; font-family: inherit; font-size: 15px; background: #FBFAF7; }
-.login-box input:focus { outline: 2px solid #C9962E; border-color: #C9962E; }
-.login-err { color: #D64545; font-size: 13px; font-weight: 600; margin: 10px 0 4px; min-height: 18px; }
-.readonly-banner { background: #C9962E; color: #1B1F2A; text-align: center; font-weight: 800; font-size: 13px; padding: 6px; }
+.login-box input { width: 100%; padding: 12px; border: 1.5px solid #E2E6EB; border-radius: 10px; font-family: inherit; font-size: 15px; background: #F9FAFB; }
+.login-box input:focus { outline: 2px solid #4A7FB5; border-color: #4A7FB5; }
+.login-err { color: #C4625C; font-size: 13px; font-weight: 600; margin: 10px 0 4px; min-height: 18px; }
+.readonly-banner { background: #4A7FB5; color: #1F2A37; text-align: center; font-weight: 800; font-size: 13px; padding: 6px; }
 
-.vid-thumb { width: 54px; height: 54px; border-radius: 8px; background: #1B1F2A; color: #C9962E; display: flex; align-items: center; justify-content: center; font-size: 20px; cursor: pointer; border: 1px solid #E2DFD5; flex-shrink: 0; }
+.vid-thumb { width: 54px; height: 54px; border-radius: 8px; background: #1F2A37; color: #4A7FB5; display: flex; align-items: center; justify-content: center; font-size: 20px; cursor: pointer; border: 1px solid #E2E6EB; flex-shrink: 0; }
 .photo-thumb .vid-thumb { width: 64px; height: 64px; border-radius: 10px; }
-.claim-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; background: #FBF7EE; border: 1px solid #F0E6CF; padding: 8px 10px; border-radius: 8px; font-size: 13px; }
+.claim-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 8px; background: #F2F6FA; border: 1px solid #D9E5F1; padding: 8px 10px; border-radius: 8px; font-size: 13px; }
 @media (max-width: 400px) {
   .kpi-value { font-size: 24px; }
   .proj-bar-name { width: 44%; font-size: 12px; }
@@ -203,14 +203,14 @@ main { padding: 14px 14px 150px; max-width: 760px; margin: 0 auto; }  /* מרו�
 .btn-primary,.btn-secondary,.btn-danger{min-height:46px;padding:12px 16px;font-size:15px;font-weight:800}
 .btn-secondary{font-weight:700}
 .btn-mini,.btn-tiny{min-height:36px;padding:7px 14px;font-size:13px;font-weight:700;flex:0 0 auto}
-.btn-tiny{background:#EFEDE6;color:#1B1F2A}
-.btn-tiny.ok{background:#3E8E5A;color:#fff}
-.btn-tiny.warn{background:#C9962E;color:#fff}
-.btn-tiny.danger{background:#FBEAEA;color:#D64545}
+.btn-tiny{background:#EDF0F3;color:#1F2A37}
+.btn-tiny.ok{background:#5C9A7A;color:#fff}
+.btn-tiny.warn{background:#4A7FB5;color:#fff}
+.btn-tiny.danger{background:#FAF0EF;color:#C4625C}
 .btn-tiny[disabled],.btn-mini[disabled]{opacity:.45;cursor:default}
 .task-actions,.form-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 /* פס פעולות: כותרת/סטטוס בשורה נפרדת, וכפתורים ברשת שווה */
-.act-bar{margin-top:8px;padding-top:8px;border-top:1px dashed #EDE9DE}
+.act-bar{margin-top:8px;padding-top:8px;border-top:1px dashed #E8EBEF}
 .act-bar:first-child{border-top:0;padding-top:0}
 .act-label{font-size:13px;font-weight:800;margin-bottom:7px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .act-btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
@@ -219,22 +219,22 @@ main { padding: 14px 14px 150px; max-width: 760px; margin: 0 auto; }  /* מרו�
 .form-actions>.btn-primary,.form-actions>.btn-secondary,.form-actions>.btn-danger{flex:1 1 140px}
 .mini-task .btn-mini,.mini-task .btn-tiny{align-self:center}
 .mini-task.tappable{cursor:pointer}
-.mini-task.tappable:active{background:#FAF8F2}
+.mini-task.tappable:active{background:#F8F9FB}
 
 /* ===== יומן עבודה ===== */
-.wl-num{font:700 13px ui-monospace,Menlo,Consolas,monospace;color:#C9962E;flex-shrink:0}
+.wl-num{font:700 13px ui-monospace,Menlo,Consolas,monospace;color:#4A7FB5;flex-shrink:0}
 .wl-tabs{display:flex;gap:6px}
-.wl-tabs .wl-on{background:#1B3A6B;color:#fff}
-.wl-sec{margin:14px 0 6px;font-weight:800;font-size:13px;color:#1B3A6B;border-bottom:1.5px solid #E6ECFB;padding-bottom:4px}
+.wl-tabs .wl-on{background:#2F4F73;color:#fff}
+.wl-sec{margin:14px 0 6px;font-weight:800;font-size:13px;color:#2F4F73;border-bottom:1.5px solid #E6ECFB;padding-bottom:4px}
 .wl-head{display:flex;gap:12px;flex-wrap:wrap;background:#F4F6FA;border-radius:10px;padding:10px;margin-bottom:10px;font-size:13px}
-.wl-casual{background:#FBF3C4;border:1px dashed #C9962E;border-radius:10px;padding:10px;margin-top:8px}
+.wl-casual{background:#E6EEF7;border:1px dashed #4A7FB5;border-radius:10px;padding:10px;margin-top:8px}
 .wl-line{display:grid;grid-template-columns:20px 1fr 66px 74px 28px;gap:5px;align-items:center;margin-bottom:6px}
 .wl-line.wl-crew{grid-template-columns:20px 1fr 84px 84px 64px 1fr 28px}
 .wl-line input,.wl-line select{margin:0!important;padding:8px 6px!important;font-size:15px}
 .wl-i{font:600 12px ui-monospace,monospace;color:#8A8F9C;text-align:center}
-.wl-h{font:700 14px ui-monospace,monospace;color:#1B3A6B;text-align:center}
-.wl-hin{font:700 14px ui-monospace,monospace;color:#1B3A6B;text-align:center;width:100%;min-width:52px;padding:8px 4px;border:1.5px solid #E2DFD5;border-radius:8px;background:#fff}
-.wl-x{border:0;background:transparent;color:#D64545;font-size:17px;cursor:pointer;padding:2px}
+.wl-h{font:700 14px ui-monospace,monospace;color:#2F4F73;text-align:center}
+.wl-hin{font:700 14px ui-monospace,monospace;color:#2F4F73;text-align:center;width:100%;min-width:52px;padding:8px 4px;border:1.5px solid #E2E6EB;border-radius:8px;background:#fff}
+.wl-x{border:0;background:transparent;color:#C4625C;font-size:17px;cursor:pointer;padding:2px}
 .wl-view{font-size:14px}
 .wl-row{display:flex;gap:8px;justify-content:space-between;border-bottom:1px solid #EEF1F6;padding:6px 0}
 .wl-sign{width:100%;max-width:320px;background:#fff;border:1px solid #DDE3EC;border-radius:8px}
@@ -262,7 +262,7 @@ main { padding: 14px 14px 150px; max-width: 760px; margin: 0 auto; }  /* מרו�
   <div class="vas-side">
     <div class="vas-date" id="hdrDate"></div>
     <div class="conn off" id="connStatus">מתחבר…</div>
-    <div id="userTag" style="font-size:11px;color:#C9962E;font-weight:700"></div>
+    <div id="userTag" style="font-size:11px;color:#4A7FB5;font-weight:700"></div>
   </div>
 </header>
 <div id="roBanner" class="readonly-banner" style="display:none">👁️ מצב צפייה בלבד</div>
@@ -287,7 +287,7 @@ main { padding: 14px 14px 150px; max-width: 760px; margin: 0 auto; }  /* מרו�
     <input id="li_pass" type="password" autocomplete="current-password" dir="ltr" onkeydown="if(event.key==='Enter')doLogin()">
     <div class="login-err" id="li_err"></div>
     <button class="btn-primary" style="width:100%" onclick="doLogin()">התחברות</button>
-    <div style="margin-top:12px"><a href="#" onclick="forgotPassword();return false" style="font-size:13px;color:#3B6EA5;font-weight:600">שכחתי סיסמה</a></div>
+    <div style="margin-top:12px"><a href="#" onclick="forgotPassword();return false" style="font-size:13px;color:#6C8FB3;font-weight:600">שכחתי סיסמה</a></div>
   </div>
 </div>
 <div id="modalRoot"></div>
@@ -356,12 +356,12 @@ if (READONLY) document.getElementById('roBanner').style.display = 'block';
 
 /* ==================== Constants ==================== */
 const STATUSES = ["פתוח","בטיפול","המשך טיפול","בוצע","אושר"];
-const STATUS_COLORS = {"פתוח":"#D64545","בטיפול":"#E08A2E","המשך טיפול":"#8E44AD","בוצע":"#3B6EA5","אושר":"#3E8E5A"};
+const STATUS_COLORS = {"פתוח":"#C4625C","בטיפול":"#D0975A","המשך טיפול":"#8873AD","בוצע":"#6C8FB3","אושר":"#5C9A7A"};
 const URGENCIES = ["דחוף","גבוה","רגיל","נמוך"];
-const URGENCY_COLORS = {"דחוף":"#D64545","גבוה":"#E08A2E","רגיל":"#3B6EA5","נמוך":"#8A8F9C"};
+const URGENCY_COLORS = {"דחוף":"#C4625C","גבוה":"#D0975A","רגיל":"#6C8FB3","נמוך":"#8A8F9C"};
 const DISCIPLINES = ["גילוי אש","תקשורת","מצלמות","בקרת כניסה","אינטרקום","פריצה","כריזה","כללי"];
 const CALL_STATUSES = ["חדשה","שובצה","בטיפול","המשך טיפול","נסגרה"];
-const CALL_STATUS_COLORS = {"חדשה":"#D64545","שובצה":"#E08A2E","בטיפול":"#3B6EA5","המשך טיפול":"#8E44AD","נסגרה":"#3E8E5A"};
+const CALL_STATUS_COLORS = {"חדשה":"#C4625C","שובצה":"#D0975A","בטיפול":"#6C8FB3","המשך טיפול":"#8873AD","נסגרה":"#5C9A7A"};
 
 const SEED = {
   projects: [
@@ -395,7 +395,7 @@ let S = null;
 let tab = 'home';
 let filters = { proj:'all', status:'open', assignee:'all', special:null };
 let callsShowClosed = false;
-let billShowAll = false, archQ = '';
+let billShowAll = false, billOpen = false, archQ = '';
 let reportProj = '', reportPerson = '', reportDate = '';
 let billFrom = '', billTo = '';
 let stmtCust = '';
@@ -428,7 +428,7 @@ function doLogin(){
   if (!em || !pw){ errEl.textContent = 'נא למלא אימייל וסיסמה'; return; }
   errEl.textContent = 'מתחבר…'; errEl.style.color = '#6B7080';
   auth.signInWithEmailAndPassword(em, pw).catch(e => {
-    errEl.style.color = '#D64545';
+    errEl.style.color = '#C4625C';
     errEl.textContent =
       e.code === 'auth/operation-not-allowed' ? 'שיטת Email/Password לא הופעלה עדיין ב-Firebase' :
       (e.code === 'auth/invalid-credential' || e.code === 'auth/wrong-password' || e.code === 'auth/user-not-found' || e.code === 'auth/invalid-email') ? 'אימייל או סיסמה שגויים' :
@@ -708,12 +708,12 @@ function closeHelp(){ document.getElementById('helpRoot').innerHTML = ''; }
 function forgotPassword(){
   const em = document.getElementById('li_email').value.trim();
   const errEl = document.getElementById('li_err');
-  if (!em){ errEl.style.color = '#D64545'; errEl.textContent = 'הזינו אימייל למעלה ואז לחצו "שכחתי סיסמה"'; return; }
+  if (!em){ errEl.style.color = '#C4625C'; errEl.textContent = 'הזינו אימייל למעלה ואז לחצו "שכחתי סיסמה"'; return; }
   auth.sendPasswordResetEmail(em).then(() => {
-    errEl.style.color = '#3E8E5A';
+    errEl.style.color = '#5C9A7A';
     errEl.textContent = 'נשלח מייל לאיפוס סיסמה ל-' + em + ' — בדקו גם בספאם';
   }).catch(e => {
-    errEl.style.color = '#D64545';
+    errEl.style.color = '#C4625C';
     errEl.textContent = e.code === 'auth/user-not-found' ? 'האימייל לא רשום במערכת' : e.code === 'auth/invalid-email' ? 'כתובת אימייל לא תקינה' : 'שגיאה: ' + (e.code || '');
   });
 }
@@ -1164,13 +1164,13 @@ function printCallsReport(){
   const e = s => String(s||'').replace(/[&<>"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
   const cnt = u => rows.filter(r => r.c.urgency === u).length;
   const html = `<!doctype html><html dir="rtl" lang="he"><head><meta charset="utf-8"><title>דוח קריאות שירות</title>
-  <style>@page{size:A4 landscape;margin:12mm}body{font-family:Arial,'Heebo',sans-serif;color:#1B1F2A;margin:0}
-  .hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #C9962E;padding-bottom:8px;margin-bottom:10px}
-  .brand{font-size:22px;font-weight:900;color:#C9962E;letter-spacing:1px}.brand span{color:#1B1F2A;font-weight:300;font-size:14px;letter-spacing:3px}
+  <style>@page{size:A4 landscape;margin:12mm}body{font-family:Arial,'Heebo',sans-serif;color:#1F2A37;margin:0}
+  .hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #4A7FB5;padding-bottom:8px;margin-bottom:10px}
+  .brand{font-size:22px;font-weight:900;color:#4A7FB5;letter-spacing:1px}.brand span{color:#1F2A37;font-weight:300;font-size:14px;letter-spacing:3px}
   h1{font-size:18px;margin:0}.sub{font-size:12px;color:#555B69;margin-top:3px}
-  .sum{display:flex;gap:8px;margin:8px 0 12px}.sum div{border:1px solid #DDD9CC;border-radius:8px;padding:5px 12px;font-size:12px}.sum b{font-size:16px;margin-left:6px}
-  table{width:100%;border-collapse:collapse;font-size:11.5px}th{background:#1B1F2A;color:#fff;text-align:right;padding:7px 6px;font-weight:700}
-  td{padding:6px;border-bottom:1px solid #E6E2D6;vertical-align:top}tr:nth-child(even) td{background:#FAF8F2}
+  .sum{display:flex;gap:8px;margin:8px 0 12px}.sum div{border:1px solid #DADFE6;border-radius:8px;padding:5px 12px;font-size:12px}.sum b{font-size:16px;margin-left:6px}
+  table{width:100%;border-collapse:collapse;font-size:11.5px}th{background:#1F2A37;color:#fff;text-align:right;padding:7px 6px;font-weight:700}
+  td{padding:6px;border-bottom:1px solid #E0E4E9;vertical-align:top}tr:nth-child(even) td{background:#F8F9FB}
   .u{display:inline-block;color:#fff;border-radius:10px;padding:1px 9px;font-weight:700;font-size:11px}
   .ft{margin-top:10px;font-size:10px;color:#8A8F9C;text-align:left}</style></head><body>
   <div class="hd"><div><h1>דוח קריאות שירות</h1><div class="sub">${e(crFilterLine())} · הופק ${fmtDate(today())} ${nowTime()}</div></div><div class="brand">VAS <span>SECURITY</span></div></div>
@@ -1215,13 +1215,13 @@ function pdfReport(kind){
     ? `<h3>${fmt(it.text)}</h3>`
     : `<div class="it"><div>${fmt(it.text)}</div>${it.more.map(m=>`<div class="mo">${fmt(m)}</div>`).join('')}</div>`).join('');
   const html = `<!doctype html><html dir="rtl" lang="he"><head><meta charset="utf-8"><title>${e(r.title || REPORT_TITLES[kind])}</title>
-  <style>@page{size:A4;margin:14mm}body{font-family:Arial,'Heebo',sans-serif;color:#1B1F2A;margin:0;font-size:12.5px}
-  .hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #C9962E;padding-bottom:8px;margin-bottom:12px}
-  .brand{font-size:22px;font-weight:900;color:#C9962E;letter-spacing:1px}.brand span{color:#1B1F2A;font-weight:300;font-size:14px;letter-spacing:3px}
+  <style>@page{size:A4;margin:14mm}body{font-family:Arial,'Heebo',sans-serif;color:#1F2A37;margin:0;font-size:12.5px}
+  .hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #4A7FB5;padding-bottom:8px;margin-bottom:12px}
+  .brand{font-size:22px;font-weight:900;color:#4A7FB5;letter-spacing:1px}.brand span{color:#1F2A37;font-weight:300;font-size:14px;letter-spacing:3px}
   h1{font-size:18px;margin:0}.sub{font-size:12px;color:#555B69;margin-top:3px}
-  h3{font-size:14px;margin:14px 0 6px;padding:5px 10px;background:#1B1F2A;color:#fff;border-radius:6px}
-  .it{padding:6px 10px;border-bottom:1px solid #E6E2D6;break-inside:avoid}.it:nth-of-type(even){background:#FAF8F2}
-  .mo{color:#555B69;font-size:11.5px;margin-top:2px;padding-right:12px}a{color:#2A6FDB;text-decoration:none}
+  h3{font-size:14px;margin:14px 0 6px;padding:5px 10px;background:#1F2A37;color:#fff;border-radius:6px}
+  .it{padding:6px 10px;border-bottom:1px solid #E0E4E9;break-inside:avoid}.it:nth-of-type(even){background:#F8F9FB}
+  .mo{color:#555B69;font-size:11.5px;margin-top:2px;padding-right:12px}a{color:#4A7FB5;text-decoration:none}
   .ft{margin-top:12px;font-size:10px;color:#8A8F9C;text-align:left}</style></head><body>
   <div class="hd"><div><h1>${e(r.title || REPORT_TITLES[kind])}</h1><div class="sub">${r.sub.map(e).join(' · ')} · הופק ${fmtDate(today())} ${nowTime()}</div></div><div class="brand">VAS <span>SECURITY</span></div></div>
   ${body || '<div class="it">אין נתונים</div>'}
@@ -1248,7 +1248,7 @@ function xlsxReport(kind){
   });
   downloadXlsx(aoa, (REPORT_TITLES[kind]||'דוח').slice(0,28), 'vas-' + kind + '-' + today() + '.xlsx');
 }
-function linkify(html){ return html.replace(/https:\/\/maps\.google\.com\/\?q=([\d.\-]+),([\d.\-]+)/g, (m)=>`<a href="${m}" target="_blank" style="color:#2A6FDB;font-weight:800;text-decoration:underline">פתח במפה</a>`); }
+function linkify(html){ return html.replace(/https:\/\/maps\.google\.com\/\?q=([\d.\-]+),([\d.\-]+)/g, (m)=>`<a href="${m}" target="_blank" style="color:#4A7FB5;font-weight:800;text-decoration:underline">פתח במפה</a>`); }
 /* ==================== התרעות נוכחות בתוך האפליקציה ====================
    רץ על כל מכשיר שפותח את האפליקציה: מכשיר של עובד בודק את עצמו, מכשיר של מנהל בודק את כולם.
    אותו מבנה ומפתחות כמו בסקריפט המיילים — כך שלא נספרת התרעה כפולה. */
@@ -1323,7 +1323,7 @@ function alertPopup(list){
   const red = n >= 3;
   const txt = list.map(f => `${fmtDate(f.d)} — ${f.type==='in' ? (f.late ? 'התחלת יום באיחור (' + f.late + ', אחרי 08:30)' : 'לא סומנה כניסה לעבודה') : 'לא סומנה יציאה מהעבודה'}`).join('<br>');
   modalShell(red ? '🔴 חריגה בדיווח נוכחות' : '⚠️ התרעת נוכחות', `
-    <div style="background:${red?'#FDECEC':'#FFF7E6'};border:1.5px solid ${red?'#D64545':'#E08A2E'};border-radius:10px;padding:12px;font-weight:700;color:${red?'#B23A3A':'#8A5A12'}">${txt}</div>
+    <div style="background:${red?'#FAF0EF':'#FBF5EC'};border:1.5px solid ${red?'#C4625C':'#D0975A'};border-radius:10px;padding:12px;font-weight:700;color:${red?'#A24F4A':'#8A6A3A'}">${txt}</div>
     <div class="settings-sub" style="margin:12px 0">${red ? 'זו ההתרעה ה-' + n + ' ב-30 יום. זה מצב חריג ולא תקין — <b>הנושא הועבר להנהלה.</b>' : 'התרעה ' + n + ' מתוך 3. בהתרעה השלישית הנושא עובר להנהלה.'}<br>יש לסמן כל יום "התחלת יום עבודה" ו"סיום יום עבודה" בסוף היום.</div>
     <div class="form-actions"><button class="btn-primary" onclick="closeModal()">הבנתי</button></div>`);
 }
@@ -1331,11 +1331,11 @@ function alertBanner(){
   if (READONLY || !USER || isHoursAdmin()) return '';
   const st = strikesOf(USER); if (!st.length) return '';
   const red = (ALERTS.red||{})[USER];
-  if (red && daysSince(red.d) < 7) return `<div class="card" style="background:#FDECEC;border:2px solid #D64545;color:#B23A3A">
+  if (red && daysSince(red.d) < 7) return `<div class="card" style="background:#FAF0EF;border:2px solid #C4625C;color:#A24F4A">
     <div style="font-weight:900;font-size:16px">🔴 חריגה בדיווח נוכחות — הועבר להנהלה</div>
     <div style="font-weight:600;margin-top:4px">${st.length} התרעות ב-30 הימים האחרונים על אי-סימון כניסה/יציאה. זה לא תקין — יש לסמן "התחלת יום עבודה" ו"סיום יום עבודה" בכל יום.</div></div>`;
-  if (st.length >= 3) return `<div class="card" style="background:#FDECEC;border:2px solid #D64545;color:#B23A3A;font-weight:800">🔴 ${st.length} התרעות נוכחות ב-30 יום — הנושא בטיפול ההנהלה.</div>`;
-  return `<div class="card" style="background:#FFF7E6;border:1.5px solid #E08A2E;color:#8A5A12;font-weight:700">⚠️ יש לך ${st.length} התרעות על אי-דיווח נוכחות. עוד ${3 - st.length} והנושא עובר להנהלה.</div>`;
+  if (st.length >= 3) return `<div class="card" style="background:#FAF0EF;border:2px solid #C4625C;color:#A24F4A;font-weight:800">🔴 ${st.length} התרעות נוכחות ב-30 יום — הנושא בטיפול ההנהלה.</div>`;
+  return `<div class="card" style="background:#FBF5EC;border:1.5px solid #D0975A;color:#8A6A3A;font-weight:700">⚠️ יש לך ${st.length} התרעות על אי-דיווח נוכחות. עוד ${3 - st.length} והנושא עובר להנהלה.</div>`;
 }
 function alertsAdminCard(){
   const team = (S.team||[]).filter(m => !HOURS_ADMINS.includes(m.name) && m.kind !== 'קבלן' && !/קבלן/.test(m.role||''));
@@ -1348,12 +1348,12 @@ function alertsAdminCard(){
     <div class="settings-sub" style="margin:-4px 0 8px">התרעה רק על יום שלא הוחתמה בו כניסה או יציאה בכלל — לא על שעות ואיחורים · ההתרעה מוצגת לעובד באפליקציה · כל 3 התרעות → חריגה אדומה${ALERTS.updated && Object.values(ALERTS.strikes||{}).flat().some(x=>!x.src)?' · 📧 גם במייל':' · 📧 מיילים: עוד לא הותקן'}</div>
     ${rows.map(r => `<div class="al-row${r.st.length >= 3 ? ' red' : ''}">
       <span class="al-name">${esc(r.m.name)}</span>
-      <span class="al-n">${r.st.length ? (r.st.length >= 3 ? '🔴 ' : '⚠️ ') + r.st.length + ' התרעות' : '<span style="color:#3E8E5A">✓ תקין</span>'}${r.st.length ? `<small>${r.st.slice(-3).map(x => fmtDate(x.d).slice(0,5) + ' ' + strikeLabel(x)).join(' · ')}</small>` : ''}</span>
+      <span class="al-n">${r.st.length ? (r.st.length >= 3 ? '🔴 ' : '⚠️ ') + r.st.length + ' התרעות' : '<span style="color:#5C9A7A">✓ תקין</span>'}${r.st.length ? `<small>${r.st.slice(-3).map(x => fmtDate(x.d).slice(0,5) + ' ' + strikeLabel(x)).join(' · ')}</small>` : ''}</span>
       <span class="al-btns">
         <button class="btn-tiny${ex[r.m.name]?' ok':''}" onclick="alertExempt('${esc(r.m.name)}')">${ex[r.m.name]?'✓ פטור היום':'פטור היום'}</button>
         ${r.st.length?`<button class="btn-tiny" onclick="alertReset('${esc(r.m.name)}')">איפוס</button>`:''}
       </span></div>`).join('')}
-    ${noEmail.length ? `<div class="settings-sub" style="color:#B23A3A;margin-top:6px">⚠️ בלי מייל בצוות (לא יקבלו התרעה): ${noEmail.map(m=>esc(m.name)).join(', ')}</div>` : ''}
+    ${noEmail.length ? `<div class="settings-sub" style="color:#A24F4A;margin-top:6px">⚠️ בלי מייל בצוות (לא יקבלו התרעה): ${noEmail.map(m=>esc(m.name)).join(', ')}</div>` : ''}
   </div>`;
 }
 function alertExempt(name){
@@ -1376,7 +1376,7 @@ function dayStartNag(){
   modalShell('בוקר טוב ' + USER + ' 👋', `
     <div class="settings-sub" style="margin-bottom:12px">עוד לא התחלת את יום העבודה היום.<br>לוחצים עכשיו — השעה והמיקום נרשמים.</div>
     <div class="form-actions" style="flex-direction:column;gap:8px">
-      <button class="btn-primary" style="background:#3E8E5A" onclick="closeModal();openCheckIn()">▶️ התחלת יום עבודה</button>
+      <button class="btn-primary" style="background:#5C9A7A" onclick="closeModal();openCheckIn()">▶️ התחלת יום עבודה</button>
       <button class="btn-secondary" onclick="closeModal()">אחר כך</button>
     </div>`);
 }
@@ -1397,13 +1397,13 @@ function render(){
 
 /* ---------- Home ---------- */
 function renderHome(){
-  const openLeadsHtml = (isAdmin() && LEADS.length) ? `<div class="card"><div class="card-title" style="color:#D64545">📥 קריאות חדשות מלקוחות (${LEADS.length}) ${helpBtn('leads')}</div>` + LEADS.map(l=>`
-    <div class="mini-task" style="cursor:default"><span class="dot" style="background:${l.urgency==='דחוף'?'#D64545':l.urgency==='גבוה'?'#E08A2E':'#3B6EA5'}"></span>
+  const openLeadsHtml = (isAdmin() && LEADS.length) ? `<div class="card"><div class="card-title" style="color:#C4625C">📥 קריאות חדשות מלקוחות (${LEADS.length}) ${helpBtn('leads')}</div>` + LEADS.map(l=>`
+    <div class="mini-task" style="cursor:default"><span class="dot" style="background:${l.urgency==='דחוף'?'#C4625C':l.urgency==='גבוה'?'#D0975A':'#6C8FB3'}"></span>
     <div style="flex:1"><div class="mini-task-title">${esc(l.site||l.name||'לקוח')} — ${esc(l.topic||'')}</div>
-    <div class="mini-task-sub">${esc(l.name||'')} · <a href="tel:${esc(l.phone||'')}" style="color:#3B6EA5;font-weight:700">${esc(l.phone||'')}</a> · דחיפות: ${esc(l.urgency||'רגיל')}${l.desc?`<br>${esc(l.desc)}`:''}</div>
+    <div class="mini-task-sub">${esc(l.name||'')} · <a href="tel:${esc(l.phone||'')}" style="color:#6C8FB3;font-weight:700">${esc(l.phone||'')}</a> · דחיפות: ${esc(l.urgency||'רגיל')}${l.desc?`<br>${esc(l.desc)}`:''}</div>
     <div class="task-actions">
-      <button class="btn-mini" style="background:#3E8E5A" onclick="acceptLead('${l.fid}')">✔ קליטה כקריאה</button>
-      <button class="btn-mini" style="background:#D64545" onclick="dropLead('${l.fid}')">✕</button>
+      <button class="btn-mini" style="background:#5C9A7A" onclick="acceptLead('${l.fid}')">✔ קליטה כקריאה</button>
+      <button class="btn-mini" style="background:#C4625C" onclick="dropLead('${l.fid}')">✕</button>
     </div></div></div>`).join('') + `</div>` : '';
   const ciHtml = (!READONLY && USER) ? (()=>{
     const mine = allCheckins().filter(c=>c.by===USER && c.d===today());
@@ -1415,10 +1415,10 @@ function renderHome(){
       : last ? `סיימת ב-${esc(last.t)}${w && w.mins ? ' · ' + fmtDur(w.mins) + ' שעות' : ''}`
       : 'טרם התחלת את יום העבודה';
     const btn = onSite
-      ? `<button class="btn-mini" style="background:#D64545;flex-shrink:0;padding:10px 14px" onclick="checkOut()">⏹ סיום יום עבודה</button>`
+      ? `<button class="btn-mini" style="background:#C4625C;flex-shrink:0;padding:10px 14px" onclick="checkOut()">⏹ סיום יום עבודה</button>`
       : last
         ? `<button class="btn-mini" style="background:#8A8F9C;flex-shrink:0" onclick="openCheckIn()">▶️ חזרה לעבודה</button>`
-        : `<button class="btn-mini" style="background:#3E8E5A;flex-shrink:0;padding:10px 14px" onclick="openCheckIn()">▶️ התחלת יום עבודה</button>`;
+        : `<button class="btn-mini" style="background:#5C9A7A;flex-shrink:0;padding:10px 14px" onclick="openCheckIn()">▶️ התחלת יום עבודה</button>`;
     return `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px">
       <div><div class="card-title" style="margin:0">🕒 יום עבודה ${helpBtn('checkin')}</div>
       <div class="settings-sub">${status}</div></div>
@@ -1440,7 +1440,7 @@ function renderHome(){
 
   return `
     ${openLeadsHtml}
-    ${isAdmin() && (S.tasks||[]).length + (S.calls||[]).length < 3 ? recoveryCard().replace('<div class="card">','<div class="card" style="border:2px solid #D64545;background:#FFF8F8">') : ''}
+    ${isAdmin() && (S.tasks||[]).length + (S.calls||[]).length < 3 ? recoveryCard().replace('<div class="card">','<div class="card" style="border:2px solid #C4625C;background:#FCF7F6">') : ''}
     ${alertBanner()}
     ${ciHtml}
     ${isHoursAdmin() ? alertsAdminCard() : ''}
@@ -1448,16 +1448,16 @@ function renderHome(){
       const stale = staleItems();
       const bills = billPending();
       return `<div class="kpi-grid">
-        ${kpi('משימות פתוחות', open.length, '#3B6EA5', 'open', urgent.length ? urgent.length + ' דחופות' : '')}
-        ${kpi('קריאות שירות פתוחות', openCalls.length, '#E08A2E', 'calls', openCalls.filter(c=>c.urgency==='דחוף').length ? openCalls.filter(c=>c.urgency==='דחוף').length + ' דחופות' : '')}
-        ${kpi('נסגרו — ממתינות לחיוב', bills.length, '#C9962E', isAdmin() ? 'bill' : 'waiting', bills.length && isAdmin() ? 'להוציא חשבונית' : '')}
-        <div class="kpi${stale.length?' kpi-alert':''}" style="border-inline-start-color:${stale.length?'#D64545':'#3E8E5A'};cursor:pointer" onclick="kpiGo('stale')">
-          <div class="kpi-value" style="color:${stale.length?'#D64545':'#3E8E5A'}">${stale.length ? '⚠️ ' + stale.length : '✓ 0'}</div>
+        ${kpi('משימות פתוחות', open.length, '#6C8FB3', 'open', urgent.length ? urgent.length + ' דחופות' : '')}
+        ${kpi('קריאות שירות פתוחות', openCalls.length, '#D0975A', 'calls', openCalls.filter(c=>c.urgency==='דחוף').length ? openCalls.filter(c=>c.urgency==='דחוף').length + ' דחופות' : '')}
+        ${kpi('נסגרו — ממתינות לחיוב', bills.length, '#4A7FB5', isAdmin() ? 'bill' : 'waiting', bills.length && isAdmin() ? 'להוציא חשבונית' : '')}
+        <div class="kpi${stale.length?' kpi-alert':''}" style="border-inline-start-color:${stale.length?'#C4625C':'#5C9A7A'};cursor:pointer" onclick="kpiGo('stale')">
+          <div class="kpi-value" style="color:${stale.length?'#C4625C':'#5C9A7A'}">${stale.length ? '⚠️ ' + stale.length : '✓ 0'}</div>
           <div class="kpi-label">${stale.length ? 'באיחור — מעל ' + STALE_DAYS + ' ימים' : 'אין חריגות'}</div>
         </div>
       </div>
       ${stale.length ? `<div class="card stale-card" id="staleCard">
-        <div class="card-title" style="color:#B23A3A">⚠️ חורגים — ${STALE_DAYS} ימים ומעלה בלי מענה (${stale.length})</div>
+        <div class="card-title" style="color:#A24F4A">⚠️ חורגים — ${STALE_DAYS} ימים ומעלה בלי מענה (${stale.length})</div>
         ${stale.slice(0, 10).map(x=>`<div class="stale-row" onclick="${x.kind==='task'?`openTaskForm('${x.id}')`:`openCallForm('${x.id}')`}">
           <span class="stale-days">${x.days}<small>ימים</small></span>
           <span class="stale-body"><b>${x.kind==='task'?'📋':'🛠️'} ${esc(x.label)}</b><span>${esc(x.why)}${x.who?' · 👷 '+esc(x.who):' · לא שובץ'}</span></span>
@@ -1493,29 +1493,29 @@ function renderHome(){
         ...S.calls.filter(c=>c.status==='המשך טיפול'&&c.contDate&&c.contDate<=today()).map(c=>({label:c.customer+' — '+c.desc,cd:c.contDate,by:c.technician,kind:'call',id:c.id}))
       ];
       if(!rets.length) return '';
-      return `<div class="card"><div class="card-title" style="color:#8E44AD">⏸️ הגיע מועד החזרה (${rets.length})</div>` + rets.map(r=>`
-        <div class="mini-task tappable" onclick="${r.kind==='task'?'openTaskForm':'openCallForm'}('${r.id}')"><span class="dot" style="background:#8E44AD"></span>
+      return `<div class="card"><div class="card-title" style="color:#8873AD">⏸️ הגיע מועד החזרה (${rets.length})</div>` + rets.map(r=>`
+        <div class="mini-task tappable" onclick="${r.kind==='task'?'openTaskForm':'openCallForm'}('${r.id}')"><span class="dot" style="background:#8873AD"></span>
         <div><div class="mini-task-title">${esc(r.label)}</div>
         <div class="mini-task-sub">חזרה: ${fmtDate(r.cd)}${r.cd<today()?' · ⚠️ עבר המועד':''}${r.by?' · '+esc(r.by):''}</div></div></div>`).join('') + `</div>`;
     })()}
     ${(()=>{ if(!isAdmin()) return '';
       const un = S.calls.filter(c => (c.createdBy||'').startsWith('לקוח') && c.phone && !c.clientUpdated && c.status !== 'נסגרה');
       if(!un.length) return '';
-      return `<div class="card"><div class="card-title" style="color:#3E8E5A">📱 ממתינים לאישור קבלה (${un.length})</div>` + un.map(c=>`
-        <div class="mini-task tappable" onclick="openCallForm('${c.id}')"><span class="dot" style="background:#3E8E5A"></span>
+      return `<div class="card"><div class="card-title" style="color:#5C9A7A">📱 ממתינים לאישור קבלה (${un.length})</div>` + un.map(c=>`
+        <div class="mini-task tappable" onclick="openCallForm('${c.id}')"><span class="dot" style="background:#5C9A7A"></span>
         <div style="flex:1"><div class="mini-task-title">${esc(c.customer)} — ${esc(c.desc)}</div>
         <div class="mini-task-sub">${fmtDate(c.created)}${c.createdTime?' · '+esc(c.createdTime):''}</div></div>
-        <button class="btn-mini" style="background:#3E8E5A" onclick="event.stopPropagation();sendClientUpdate('${c.id}')">📱 שלח</button></div>`).join('') + `</div>`;
+        <button class="btn-mini" style="background:#5C9A7A" onclick="event.stopPropagation();sendClientUpdate('${c.id}')">📱 שלח</button></div>`).join('') + `</div>`;
     })()}
     ${(()=>{ if(!isAdmin()) return '';
       const reqs = [...S.tasks.filter(t=>t.claimReq).map(t=>({x:t,kind:'task',label:t.title})), ...S.calls.filter(c=>c.claimReq).map(c=>({x:c,kind:'call',label:c.customer}))];
       if(!reqs.length) return '';
-      return `<div class="card"><div class="card-title" style="color:#C9962E">🙋 בקשות ממתינות לאישורך ${helpBtn('claim')}</div>` + reqs.map(r=>`
-        <div class="mini-task tappable" onclick="${r.kind==='task'?'openTaskForm':'openCallForm'}('${r.x.id}')"><span class="dot" style="background:#C9962E"></span>
+      return `<div class="card"><div class="card-title" style="color:#4A7FB5">🙋 בקשות ממתינות לאישורך ${helpBtn('claim')}</div>` + reqs.map(r=>`
+        <div class="mini-task tappable" onclick="${r.kind==='task'?'openTaskForm':'openCallForm'}('${r.x.id}')"><span class="dot" style="background:#4A7FB5"></span>
         <div style="flex:1"><div class="mini-task-title">${esc(r.x.claimReq.by)} מבקש: ${esc(r.label)}</div>
         <div class="claim-row" style="margin-top:6px;border:none;background:none;padding:0">
-        <button class="btn-mini" style="background:#3E8E5A" onclick="event.stopPropagation();approveClaim('${r.kind}','${r.x.id}')">✓ אישור</button>
-        <button class="btn-mini" style="background:#D64545" onclick="event.stopPropagation();denyClaim('${r.kind}','${r.x.id}')">✕ דחייה</button>
+        <button class="btn-mini" style="background:#5C9A7A" onclick="event.stopPropagation();approveClaim('${r.kind}','${r.x.id}')">✓ אישור</button>
+        <button class="btn-mini" style="background:#C4625C" onclick="event.stopPropagation();denyClaim('${r.kind}','${r.x.id}')">✕ דחייה</button>
         </div></div></div>`).join('') + `</div>`;
     })()}
     ${(()=>{ if(!isAdmin()) return '';
@@ -1523,11 +1523,11 @@ function renderHome(){
       if(!ups.length) return '';
       const pending = ups.filter(u=>!u.paid).length;
       ups.sort((a,b)=>(a.paid===b.paid ? (b.d||'').localeCompare(a.d||'') : (a.paid?1:-1)));
-      return `<div class="card"><div class="card-title" style="color:#3E8E5A">💰 מכירות ולידים לתגמול${pending?` — ${pending} ממתינות`:' — הכל תוגמל ✓'} ${helpBtn('upsell')}</div>` + ups.slice(0,6).map(u=>`
-        <div class="mini-task tappable" style="${u.paid?'opacity:.5':''}" onclick="${u.kind==='task'?'openTaskForm':'openCallForm'}('${u.id}')"><span class="dot" style="background:${u.paid?'#8A8F9C':'#3E8E5A'}"></span>
+      return `<div class="card"><div class="card-title" style="color:#5C9A7A">💰 מכירות ולידים לתגמול${pending?` — ${pending} ממתינות`:' — הכל תוגמל ✓'} ${helpBtn('upsell')}</div>` + ups.slice(0,6).map(u=>`
+        <div class="mini-task tappable" style="${u.paid?'opacity:.5':''}" onclick="${u.kind==='task'?'openTaskForm':'openCallForm'}('${u.id}')"><span class="dot" style="background:${u.paid?'#8A8F9C':'#5C9A7A'}"></span>
         <div style="flex:1"><div class="mini-task-title">${u.type?`[${esc(u.type)}] `:''}${esc(u.what)}${u.amt?` — ${u.amt.toLocaleString()} ₪`:''}</div>
         <div class="mini-task-sub">${esc(u.who)} · ${fmtDate(u.d||'')}</div></div>
-        <button class="btn-mini" style="background:${u.paid?'#8A8F9C':'#3E8E5A'}" onclick="event.stopPropagation();toggleUpsellPaid('${u.kind}','${u.id}')">${u.paid?'תוגמל ✓':'סמן כתוגמל'}</button></div>`).join('') + `</div>`;
+        <button class="btn-mini" style="background:${u.paid?'#8A8F9C':'#5C9A7A'}" onclick="event.stopPropagation();toggleUpsellPaid('${u.kind}','${u.id}')">${u.paid?'תוגמל ✓':'סמן כתוגמל'}</button></div>`).join('') + `</div>`;
     })()}
     ${(()=>{ if(!isAdmin()) return '';
       const bills = [
@@ -1537,8 +1537,9 @@ function renderHome(){
       if (!bills.length) return '';
       bills.sort((a,b)=>(b.d||'').localeCompare(a.d||''));
       const shown = billShowAll ? bills : bills.slice(0,4);
+      if (!billOpen) return `<div class="card" id="billCard" style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;color:#6B7080" onclick="billOpen=true;render()"><span style="font-weight:600">💳 נסגרו וממתינות לחיוב (${bills.length})</span><span class="btn-tiny">הצג ▼</span></div>`;
       return `<div class="card" id="billCard">
-        <div class="card-title" style="color:#C9962E;display:flex;justify-content:space-between;align-items:center"><span>💳 ממתינות לחיוב (${bills.length}) ${helpBtn('billing')}</span><button class="btn-tiny" onclick="openBillArchive()">🗄️ ארכיון</button></div>
+        <div class="card-title" style="color:#4A7FB5;display:flex;justify-content:space-between;align-items:center"><span>💳 ממתינות לחיוב (${bills.length}) ${helpBtn('billing')}</span><span><button class="btn-tiny" onclick="openBillArchive()">🗄️ ארכיון</button> <button class="btn-tiny" onclick="billOpen=false;billShowAll=false;render()">הסתר ▲</button></span></div>
         <div class="settings-sub" style="margin:-4px 0 6px">עבודות שהסתיימו ועוד לא חויבו. אחרי הוצאת חשבונית — "סמן שחויב" והעבודה עוברת לארכיון.</div>
         ${shown.map(b=>`<div class="bill-row" onclick="${b.kind==='task'?'openTaskForm':'openCallForm'}('${b.id}')">
           <div class="bill-main"><div class="bill-what">${esc(b.cust)} — ${esc(String(b.what||'').split('\n')[0])}</div><div class="bill-sub">${b.kind==='task'?'📋 משימה':'🛠️ קריאה'} · ${esc(b.by)} · ${fmtDate(b.d)}</div></div>
@@ -1596,6 +1597,7 @@ function billPending(){
   return [...S.tasks.filter(t=>['בוצע','אושר'].includes(t.status) && !t.billing), ...S.calls.filter(c=>c.status==='נסגרה' && !c.billing)];
 }
 function kpiGo(kind){
+  if (kind === 'bill' && !billOpen){ billOpen = true; render(); }
   if (kind === 'stale' || kind === 'bill'){ const el = document.getElementById(kind==='stale'?'staleCard':'billCard'); if (el) el.scrollIntoView({ behavior:'smooth', block:'start' }); return; }
   if (kind === 'calls'){ callsShowClosed = false; callSearch = ''; goTab('calls'); return; }
   filters.proj = 'all'; filters.assignee = 'all';
@@ -1622,7 +1624,7 @@ function filteredTasks(){
 function renderTasks(){
   const list = filteredTasks();
   return `
-    <input value="${esc(taskSearch)}" oninput="taskSearch=this.value;render();this.focus();this.setSelectionRange(this.value.length,this.value.length)" placeholder="🔎 חיפוש משימה, מיקום, טכנאי…" style="width:100%;padding:10px 12px;border:1.5px solid #E2DFD5;border-radius:10px;font-family:inherit;font-size:14px;background:#fff;margin-bottom:10px">
+    <input value="${esc(taskSearch)}" oninput="taskSearch=this.value;render();this.focus();this.setSelectionRange(this.value.length,this.value.length)" placeholder="🔎 חיפוש משימה, מיקום, טכנאי…" style="width:100%;padding:10px 12px;border:1.5px solid #E2E6EB;border-radius:10px;font-family:inherit;font-size:14px;background:#fff;margin-bottom:10px">
     <div class="filter-row" style="align-items:center">
       ${helpBtn('tasks')}
       <select onchange="setFilter('proj',this.value)">
@@ -1656,21 +1658,21 @@ function taskCard(t){
         <span>🔧 ${esc(t.discipline)}</span>
         ${t.assignee?`<span>👷 ${esc(t.assignee)}</span>`:''}
         ${t.due?`<span class="${isOverdue(t)?'overdue':''}">📅 ${fmtDate(t.due)}${isOverdue(t)?' ⚠️':''}</span>`:''}
-        ${(t.status==='המשך טיפול'&&t.contDate)?`<span style="color:#8E44AD;font-weight:800">⏸️ חזרה: ${fmtDate(t.contDate)}${t.contDate<today()?' ⚠️':''}</span>`:''}
+        ${(t.status==='המשך טיפול'&&t.contDate)?`<span style="color:#8873AD;font-weight:800">⏸️ חזרה: ${fmtDate(t.contDate)}${t.contDate<today()?' ⚠️':''}</span>`:''}
         ${t.createdBy?`<span>👤 ${esc(t.createdBy)}</span>`:''}
         ${(t.updatedBy&&t.updatedBy!==t.createdBy)?`<span>✏️ ${esc(t.updatedBy)}</span>`:''}
         ${t.closedBy?`<span>🔒 ${esc(t.closedBy)}</span>`:''}
       </div>
       ${t.notes?`<div class="task-notes">📝 ${esc(t.notes)}</div>`:''}
-      ${t.doneDesc?`<div class="task-notes" style="background:#EEF3F9;color:#2B5580;font-weight:600">🔧 בוצע: ${esc(t.doneDesc)}${t.doneQty?`<br>📦 כמויות: ${esc(t.doneQty)}`:''}${t.doneBy?`<br><span style="font-weight:500;font-size:12px">דווח ע"י ${esc(t.doneBy)} · ${fmtDate(t.doneAt||'')}</span>`:''}</div>`:''}
-      ${t.report?`<div class="task-notes" style="background:#EEF3FA;color:#2B4E77;font-weight:600">🛠️ בוצע: ${esc(t.report)}${t.qty?` · ${esc(t.qty)}`:''}</div>`:''}
-      ${t.upsell?`<div class="task-notes" style="background:#EFF7F0;color:#2C6E48;font-weight:600">💰 ${esc(t.upsellType||'מכירה נוספת')}: ${esc(t.upsell)}${t.upsellAmt?` — ${esc(t.upsellAmt)} ₪`:''}${t.updatedBy?` (${esc(t.updatedBy)})`:''}${t.upsellPaid?' · תוגמל ✓':''}</div>`:''}
+      ${t.doneDesc?`<div class="task-notes" style="background:#EEF3F9;color:#3A5E86;font-weight:600">🔧 בוצע: ${esc(t.doneDesc)}${t.doneQty?`<br>📦 כמויות: ${esc(t.doneQty)}`:''}${t.doneBy?`<br><span style="font-weight:500;font-size:12px">דווח ע"י ${esc(t.doneBy)} · ${fmtDate(t.doneAt||'')}</span>`:''}</div>`:''}
+      ${t.report?`<div class="task-notes" style="background:#EEF3FA;color:#3A5E86;font-weight:600">🛠️ בוצע: ${esc(t.report)}${t.qty?` · ${esc(t.qty)}`:''}</div>`:''}
+      ${t.upsell?`<div class="task-notes" style="background:#EFF7F0;color:#417A5E;font-weight:600">💰 ${esc(t.upsellType||'מכירה נוספת')}: ${esc(t.upsell)}${t.upsellAmt?` — ${esc(t.upsellAmt)} ₪`:''}${t.updatedBy?` (${esc(t.updatedBy)})`:''}${t.upsellPaid?' · תוגמל ✓':''}</div>`:''}
       ${mediaStrip(taskMedia(t))}
       ${claimBlock('task', t)}
       ${nudgeBlock('task', t)}
       ${presenceBlock('task', t)}
       ${finishBlock('task', t)}
-      ${t.signId?`<div class="act-bar"><div class="act-btns"><button class="btn-tiny" style="background:#EFF7F0;color:#2C6E48" onclick="event.stopPropagation();openPhoto('${t.signId}')">✍️ חתימת לקוח${t.signName?`: ${esc(t.signName)}`:''}</button></div></div>`:(!READONLY&&USER?`<div class="act-bar"><div class="act-btns"><button class="btn-tiny" onclick="event.stopPropagation();openSignModal('task','${t.id}')">✍️ החתמת לקוח</button></div></div>`:'')}
+      ${t.signId?`<div class="act-bar"><div class="act-btns"><button class="btn-tiny" style="background:#EFF7F0;color:#417A5E" onclick="event.stopPropagation();openPhoto('${t.signId}')">✍️ חתימת לקוח${t.signName?`: ${esc(t.signName)}`:''}</button></div></div>`:(!READONLY&&USER?`<div class="act-bar"><div class="act-btns"><button class="btn-tiny" onclick="event.stopPropagation();openSignModal('task','${t.id}')">✍️ החתמת לקוח</button></div></div>`:'')}
       ${billingBlock('task', t)}
     </div>`;
 }
@@ -1720,13 +1722,13 @@ function openTaskForm(id){
     <input id="tf_due" type="date" value="${esc(f.due)}">
     <label>הערות</label>
     <textarea id="tf_notes" rows="2" placeholder="פרטים נוספים, חומרים, תיאום…">${esc(f.notes)}</textarea>
-    <label style="color:#3B6EA5">🔧 דיווח ביצוע — מה בוצע בפועל</label>
+    <label style="color:#6C8FB3">🔧 דיווח ביצוע — מה בוצע בפועל</label>
     <textarea id="tf_done" rows="2" placeholder="לדוגמה: הותקנו נקודות תקשורת בקומה 5, בוצעו בדיקות Fluke">${esc(f.doneDesc||'')}</textarea>
     <textarea id="tf_doneqty" rows="2"  placeholder="כמויות: 12 נק׳ · 3 גלאים · 40 מ׳ כבל" style="margin-top:8px">${esc(f.doneQty||'')}</textarea>
-    <label style="color:#3B6EA5">🛠️ דיווח ביצוע — מה בוצע בפועל ${helpBtn('report')}</label>
+    <label style="color:#6C8FB3">🛠️ דיווח ביצוע — מה בוצע בפועל ${helpBtn('report')}</label>
     <textarea id="tf_report" rows="2" placeholder="לדוגמה: הותקנו נקודות בקומה 3, בוצעו בדיקות Fluke">${esc(f.report||'')}</textarea>
     <textarea id="tf_qty" rows="2"  placeholder="כמות — לדוגמה: 12 נקודות / 3 מצלמות" style="margin-top:8px">${esc(f.qty||'')}</textarea>
-    <label style="color:#3E8E5A">💰 מכירה נוספת / ליד (לתיעוד לצורך תגמול) ${helpBtn('upsell')}</label>
+    <label style="color:#5C9A7A">💰 מכירה נוספת / ליד (לתיעוד לצורך תגמול) ${helpBtn('upsell')}</label>
     <textarea id="tf_upsell" rows="2"  placeholder="מה נמכר או זוהה? לדוגמה: מפצל HDMI / הרחבת מצלמות">${esc(f.upsell||'')}</textarea>
     <select id="tf_upstype" style="margin-top:8px">
       <option value=""${!f.upsellType?' selected':''}>— סוג —</option>
@@ -1822,7 +1824,7 @@ function renderCalls(){
       return URGENCIES.indexOf(a.urgency)-URGENCIES.indexOf(b.urgency);
     });
   return `
-    <input value="${esc(callSearch)}" oninput="callSearch=this.value;render();this.focus();this.setSelectionRange(this.value.length,this.value.length)" placeholder="🔎 חיפוש לקוח, תקלה, טלפון…" style="width:100%;padding:10px 12px;border:1.5px solid #E2DFD5;border-radius:10px;font-family:inherit;font-size:14px;background:#fff;margin-bottom:10px">
+    <input value="${esc(callSearch)}" oninput="callSearch=this.value;render();this.focus();this.setSelectionRange(this.value.length,this.value.length)" placeholder="🔎 חיפוש לקוח, תקלה, טלפון…" style="width:100%;padding:10px 12px;border:1.5px solid #E2E6EB;border-radius:10px;font-family:inherit;font-size:14px;background:#fff;margin-bottom:10px">
     <label class="toggle-row"><input type="checkbox" ${callsShowClosed?'checked':''} onchange="callsShowClosed=this.checked;render()"> הצג גם קריאות סגורות ${helpBtn('calls')}</label>
     ${list.length===0 ? '<div class="card empty">אין קריאות שירות</div>' : list.map(c=>`
       <div class="task-card" style="border-inline-start-color:${URGENCY_COLORS[c.urgency]||'#8A8F9C'}">
@@ -1836,22 +1838,22 @@ function renderCalls(){
           <span>⚡ ${esc(c.urgency)}</span>
           <span>📅 ${fmtDate(c.created)}${c.createdTime?` · ${esc(c.createdTime)}`:''}</span>
           ${slaBadge(c)}
-          ${(c.status==='המשך טיפול'&&c.contDate)?`<span style="color:#8E44AD;font-weight:800">⏸️ חזרה: ${fmtDate(c.contDate)}${c.contDate<today()?' ⚠️':''}</span>`:''}
+          ${(c.status==='המשך טיפול'&&c.contDate)?`<span style="color:#8873AD;font-weight:800">⏸️ חזרה: ${fmtDate(c.contDate)}${c.contDate<today()?' ⚠️':''}</span>`:''}
           ${c.createdBy?`<span>👤 ${esc(c.createdBy)}</span>`:''}
           ${c.closedBy?`<span>🔒 ${esc(c.closedBy)}</span>`:''}
         </div>
         ${c.phone?`<div class="task-meta"><a href="tel:${esc(c.phone)}">📞 ${esc(c.phone)}</a></div>`:''}
         ${clientUpdateBlock(c)}
         ${c.notes?`<div class="task-notes">📝 ${esc(c.notes)}</div>`:''}
-        ${c.doneDesc?`<div class="task-notes" style="background:#EEF3F9;color:#2B5580;font-weight:600">🔧 בוצע: ${esc(c.doneDesc)}${c.doneQty?`<br>📦 כמויות: ${esc(c.doneQty)}`:''}${c.doneBy?`<br><span style="font-weight:500;font-size:12px">דווח ע"י ${esc(c.doneBy)} · ${fmtDate(c.doneAt||'')}</span>`:''}</div>`:''}
-        ${c.report?`<div class="task-notes" style="background:#EEF3FA;color:#2B4E77;font-weight:600">🛠️ בוצע: ${esc(c.report)}${c.qty?` · ${esc(c.qty)}`:''}</div>`:''}
-        ${c.upsell?`<div class="task-notes" style="background:#EFF7F0;color:#2C6E48;font-weight:600">💰 ${esc(c.upsellType||'מכירה נוספת')}: ${esc(c.upsell)}${c.upsellAmt?` — ${esc(c.upsellAmt)} ₪`:''}${c.updatedBy?` (${esc(c.updatedBy)})`:''}${c.upsellPaid?' · תוגמל ✓':''}</div>`:''}
+        ${c.doneDesc?`<div class="task-notes" style="background:#EEF3F9;color:#3A5E86;font-weight:600">🔧 בוצע: ${esc(c.doneDesc)}${c.doneQty?`<br>📦 כמויות: ${esc(c.doneQty)}`:''}${c.doneBy?`<br><span style="font-weight:500;font-size:12px">דווח ע"י ${esc(c.doneBy)} · ${fmtDate(c.doneAt||'')}</span>`:''}</div>`:''}
+        ${c.report?`<div class="task-notes" style="background:#EEF3FA;color:#3A5E86;font-weight:600">🛠️ בוצע: ${esc(c.report)}${c.qty?` · ${esc(c.qty)}`:''}</div>`:''}
+        ${c.upsell?`<div class="task-notes" style="background:#EFF7F0;color:#417A5E;font-weight:600">💰 ${esc(c.upsellType||'מכירה נוספת')}: ${esc(c.upsell)}${c.upsellAmt?` — ${esc(c.upsellAmt)} ₪`:''}${c.updatedBy?` (${esc(c.updatedBy)})`:''}${c.upsellPaid?' · תוגמל ✓':''}</div>`:''}
         ${mediaStrip(c.media)}
         ${claimBlock('call', c)}
         ${nudgeBlock('call', c)}
         ${presenceBlock('call', c)}
         ${finishBlock('call', c)}
-        ${c.signId?`<div class="act-bar"><div class="act-btns"><button class="btn-tiny" style="background:#EFF7F0;color:#2C6E48" onclick="event.stopPropagation();openPhoto('${c.signId}')">✍️ חתימת לקוח${c.signName?`: ${esc(c.signName)}`:''}</button></div></div>`:(!READONLY&&USER?`<div class="act-bar"><div class="act-btns"><button class="btn-tiny" onclick="event.stopPropagation();openSignModal('call','${c.id}')">✍️ החתמת לקוח</button></div></div>`:'')}
+        ${c.signId?`<div class="act-bar"><div class="act-btns"><button class="btn-tiny" style="background:#EFF7F0;color:#417A5E" onclick="event.stopPropagation();openPhoto('${c.signId}')">✍️ חתימת לקוח${c.signName?`: ${esc(c.signName)}`:''}</button></div></div>`:(!READONLY&&USER?`<div class="act-bar"><div class="act-btns"><button class="btn-tiny" onclick="event.stopPropagation();openSignModal('call','${c.id}')">✍️ החתמת לקוח</button></div></div>`:'')}
         ${billingBlock('call', c)}
       </div>`).join('')}
     ${READONLY?'':'<button class="fab" onclick="openCallForm()">＋ קריאה חדשה</button>'}`;
@@ -1897,13 +1899,13 @@ function openCallForm(id){
     <select id="cf_status">${CALL_STATUSES.map(s=>`<option${f.status===s?' selected':''}>${s}</option>`).join('')}</select>
     <label>הערות</label>
     <textarea id="cf_notes" rows="2">${esc(f.notes)}</textarea>
-    <label style="color:#3B6EA5">🔧 דיווח ביצוע — מה בוצע בפועל</label>
+    <label style="color:#6C8FB3">🔧 דיווח ביצוע — מה בוצע בפועל</label>
     <textarea id="tf_done" rows="2" placeholder="לדוגמה: הותקנו נקודות תקשורת בקומה 5, בוצעו בדיקות Fluke">${esc(f.doneDesc||'')}</textarea>
     <textarea id="tf_doneqty" rows="2"  placeholder="כמויות: 12 נק׳ · 3 גלאים · 40 מ׳ כבל" style="margin-top:8px">${esc(f.doneQty||'')}</textarea>
-    <label style="color:#3B6EA5">🛠️ דיווח ביצוע — מה בוצע בפועל ${helpBtn('report')}</label>
+    <label style="color:#6C8FB3">🛠️ דיווח ביצוע — מה בוצע בפועל ${helpBtn('report')}</label>
     <textarea id="tf_report" rows="2" placeholder="לדוגמה: הותקנו נקודות בקומה 3, בוצעו בדיקות Fluke">${esc(f.report||'')}</textarea>
     <textarea id="tf_qty" rows="2"  placeholder="כמות — לדוגמה: 12 נקודות / 3 מצלמות" style="margin-top:8px">${esc(f.qty||'')}</textarea>
-    <label style="color:#3E8E5A">💰 מכירה נוספת / ליד (לתיעוד לצורך תגמול) ${helpBtn('upsell')}</label>
+    <label style="color:#5C9A7A">💰 מכירה נוספת / ליד (לתיעוד לצורך תגמול) ${helpBtn('upsell')}</label>
     <textarea id="tf_upsell" rows="2"  placeholder="מה נמכר או זוהה? לדוגמה: מפצל HDMI / הרחבת מצלמות">${esc(f.upsell||'')}</textarea>
     <select id="tf_upstype" style="margin-top:8px">
       <option value=""${!f.upsellType?' selected':''}>— סוג —</option>
@@ -2248,7 +2250,7 @@ function renderSettings(){
         <div class="settings-sub" dir="ltr" style="text-align:right">${authUser?esc(authUser.email):''}</div>
         <div class="settings-sub">${USER?(isAdmin()?'מנהל — הרשאות מלאות':'הרשאות עדכון בלבד (ללא מחיקה)'):'האימייל לא משויך לאיש צוות'}</div></div>
         <div style="display:flex;gap:6px;flex-shrink:0">
-          <button class="btn-mini" style="background:#3B6EA5" onclick="changeMyPassword()">🔑 סיסמה</button>
+          <button class="btn-mini" style="background:#6C8FB3" onclick="changeMyPassword()">🔑 סיסמה</button>
           <button class="btn-mini" style="background:#8A8F9C" onclick="doLogout()">יציאה</button>
         </div>
       </div>
@@ -2287,7 +2289,7 @@ function renderSettings(){
     <div class="card">
       <div class="card-title">📧 מייל המשרד לחיובים</div>
       <div class="settings-sub">כפתור "📧 מייל" על עבודות שהושלמו יפתח הודעה ממוענת לכתובת הזו:</div>
-      <input id="officeEmailInput" value="${esc(S.officeEmail||'')}" inputmode="email" dir="ltr" placeholder="office@vas-sec.co.il" style="width:100%;padding:10px 12px;border:1.5px solid #E2DFD5;border-radius:10px;font-family:inherit;font-size:14px;background:#FBFAF7;margin-top:8px">
+      <input id="officeEmailInput" value="${esc(S.officeEmail||'')}" inputmode="email" dir="ltr" placeholder="office@vas-sec.co.il" style="width:100%;padding:10px 12px;border:1.5px solid #E2E6EB;border-radius:10px;font-family:inherit;font-size:14px;background:#F9FAFB;margin-top:8px">
       <div class="form-actions" style="margin-top:10px">
         <button class="btn-primary" onclick="saveOfficeEmail()">שמירה</button>
       </div>
@@ -2585,7 +2587,7 @@ function branchSite(b){
 }
 function branchInfoHtml(b){
   if (!b) return '';
-  return `<div class="task-notes" style="margin-top:8px;background:#EEF3FA;color:#2B4E77;line-height:1.7">
+  return `<div class="task-notes" style="margin-top:8px;background:#EEF3FA;color:#3A5E86;line-height:1.7">
     <b>${esc(b.n)}</b>${b.h?` · ח.פ ${esc(b.h)}`:''}<br>
     ${b.a?`📍 ${esc(b.a)}<br>`:''}👤 מנהל: ${esc(b.m||'—')}${b.p?` · <a href="tel:${esc(b.p)}">📞 ${esc(b.p)}</a>`:''}</div>`;
 }
@@ -2602,12 +2604,12 @@ function openReportModal(kind, id, nextStatus){
     <input id="rp_cont" type="date" value="${esc(x.contDate||'')}">
     <label>✍️ חתימת לקוח (לא חובה)</label>
     <input id="rp_signname" value="" placeholder="שם החותם" style="margin-bottom:8px">
-    <canvas id="rp_sign" width="640" height="240" style="width:100%;height:130px;border:1.5px dashed #C9962E;border-radius:10px;background:#fff;touch-action:none"></canvas>
+    <canvas id="rp_sign" width="640" height="240" style="width:100%;height:130px;border:1.5px dashed #4A7FB5;border-radius:10px;background:#fff;touch-action:none"></canvas>
     <div class="task-actions" style="margin-top:6px"><button class="btn-tiny" onclick="clearSign()">✕ ניקוי חתימה</button></div>
     <div class="form-actions">
       <button class="btn-secondary" onclick="applyReport('${kind}','${id}','${esc(nextStatus)}',true)">דילוג</button>
-      <button class="btn-secondary" style="background:#F3EAF9;color:#8E44AD;font-weight:800" onclick="applyReport('${kind}','${id}','המשך טיפול',false)">⏸️ המשך טיפול</button>
-      <button class="btn-primary" style="background:#3E8E5A" onclick="applyReport('${kind}','${id}','${esc(nextStatus)}',false)">✅ סיום עבודה — לחיוב</button>
+      <button class="btn-secondary" style="background:#F3EAF9;color:#8873AD;font-weight:800" onclick="applyReport('${kind}','${id}','המשך טיפול',false)">⏸️ המשך טיפול</button>
+      <button class="btn-primary" style="background:#5C9A7A" onclick="applyReport('${kind}','${id}','${esc(nextStatus)}',false)">✅ סיום עבודה — לחיוב</button>
     </div>`);
   initSignPad();
 }
@@ -2620,7 +2622,7 @@ function openSignModal(kind, id){
     <label>שם החותם</label>
     <input id="rp_signname" value="${esc(x.signName||'')}" placeholder="שם מלא">
     <label>חתימה</label>
-    <canvas id="rp_sign" width="640" height="240" style="width:100%;height:130px;border:1.5px dashed #C9962E;border-radius:10px;background:#fff;touch-action:none"></canvas>
+    <canvas id="rp_sign" width="640" height="240" style="width:100%;height:130px;border:1.5px dashed #4A7FB5;border-radius:10px;background:#fff;touch-action:none"></canvas>
     <div class="task-actions" style="margin-top:6px"><button class="btn-tiny" onclick="clearSign()">✕ ניקוי חתימה</button></div>
     <div class="form-actions">
       <button class="btn-primary" onclick="saveSignOnly('${kind}','${id}')">שמירת חתימה ✓</button>
@@ -2646,7 +2648,7 @@ let signDirty = false;
 function initSignPad(){
   const cv = document.getElementById('rp_sign'); if (!cv || !cv.getContext) return;
   const ctx = cv.getContext('2d');
-  ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.strokeStyle = '#1B1F2A';
+  ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.strokeStyle = '#1F2A37';
   signDirty = false;
   let drawing = false;
   const pos = e => {
@@ -2723,19 +2725,19 @@ function fmtAge(mins){
 function slaBadge(c){
   if (c.status === 'נסגרה'){
     const dur = minutesBetween(c.created, c.createdTime, c.closedAt, c.closedTime);
-    return dur != null ? `<span style="color:#3E8E5A;font-weight:700">⏱️ טופלה תוך ${fmtAge(dur)}</span>` : '';
+    return dur != null ? `<span style="color:#5C9A7A;font-weight:700">⏱️ טופלה תוך ${fmtAge(dur)}</span>` : '';
   }
   const age = minutesSince(c.created, c.createdTime);
   if (age == null) return '';
   const limit = (SLA_HOURS[c.urgency] || 24) * 60;
   const over = age > limit;
-  return `<span style="color:${over ? '#D64545' : '#6B7080'};font-weight:${over ? '800' : '600'}">⏱️ פתוחה ${fmtAge(age)}${over ? ' ⚠️' : ''}</span>`;
+  return `<span style="color:${over ? '#C4625C' : '#6B7080'};font-weight:${over ? '800' : '600'}">⏱️ פתוחה ${fmtAge(age)}${over ? ' ⚠️' : ''}</span>`;
 }
 function finishBlock(kind, x){
   if (READONLY || !USER) return '';
   const final = kind==='task' ? ['בוצע','אושר'].includes(x.status) : x.status==='נסגרה';
-  if (final) return `<div class="task-notes" style="background:#EFF7F0;color:#2C6E48;font-weight:700">✅ העבודה הסתיימה${x.closedBy||x.updatedBy?' · '+esc(x.closedBy||x.updatedBy):''}${x.closedAt||x.updatedAt?' · '+fmtDate(x.closedAt||x.updatedAt):''}${x.closedTime?' '+esc(x.closedTime):''}${x.billing?'':' — ממתין לחיוב 💳'}</div>`;
-  return `<div class="act-bar"><div class="act-btns" style="width:100%"><button class="btn-mini" style="background:#3E8E5A;width:100%;padding:11px;font-size:14px" onclick="event.stopPropagation();finishWork('${kind}','${x.id}')">✅ סיימתי את העבודה — להעביר לחיוב</button></div></div>`;
+  if (final) return `<div class="task-notes" style="background:#EFF7F0;color:#417A5E;font-weight:700">✅ העבודה הסתיימה${x.closedBy||x.updatedBy?' · '+esc(x.closedBy||x.updatedBy):''}${x.closedAt||x.updatedAt?' · '+fmtDate(x.closedAt||x.updatedAt):''}${x.closedTime?' '+esc(x.closedTime):''}${x.billing?'':' — ממתין לחיוב 💳'}</div>`;
+  return `<div class="act-bar"><div class="act-btns" style="width:100%"><button class="btn-mini" style="background:#5C9A7A;width:100%;padding:11px;font-size:14px" onclick="event.stopPropagation();finishWork('${kind}','${x.id}')">✅ סיימתי את העבודה — להעביר לחיוב</button></div></div>`;
 }
 function finishWork(kind, id){
   if (!guardEdit()) return;
@@ -2745,8 +2747,8 @@ function presenceBlock(kind, x){
   let h = '';
   const visiblePres = (x.presence || []).filter(p => isHoursAdmin() || p.by === USER);
   if (visiblePres.length){
-    h += `<div class="task-notes" style="background:#F3EFFA;color:#5B3E8E">` +
-      visiblePres.map(p=>`${p.type==='in'?'📍':'🏁'} ${esc(p.by)} ${p.type==='in'?'הגיע':'סיים'} ${esc(p.d===today()?'':fmtDate(p.d)+' ')}${esc(p.t)} ${p.lat?`<a href="https://maps.google.com/?q=${p.lat},${p.lng}" target="_blank" style="color:#5B3E8E;font-weight:800;text-decoration:underline">מפה</a>${p.acc>150?' <span style="color:#D64545">(דיוק נמוך)</span>':''}`:'<span style="color:#D64545;font-weight:800">⛔ בלי מיקום</span>'}`).join('<br>') +
+    h += `<div class="task-notes" style="background:#F3EFFA;color:#6B5C96">` +
+      visiblePres.map(p=>`${p.type==='in'?'📍':'🏁'} ${esc(p.by)} ${p.type==='in'?'הגיע':'סיים'} ${esc(p.d===today()?'':fmtDate(p.d)+' ')}${esc(p.t)} ${p.lat?`<a href="https://maps.google.com/?q=${p.lat},${p.lng}" target="_blank" style="color:#6B5C96;font-weight:800;text-decoration:underline">מפה</a>${p.acc>150?' <span style="color:#C4625C">(דיוק נמוך)</span>':''}`:'<span style="color:#C4625C;font-weight:800">⛔ בלי מיקום</span>'}`).join('<br>') +
       [...new Set(visiblePres.map(p=>p.by))].map(w=>{ const d = presenceDur(x.presence, w); return d ? `<br><b>⏱ ${esc(w)}: ${fmtDur(d)} שעות עבודה</b>` : ''; }).join('') +
       `</div>`;
   }
@@ -2754,7 +2756,7 @@ function presenceBlock(kind, x){
   if (!READONLY && USER && !final){
     const last = (x.presence||[]).slice().reverse().find(p=>p.by===USER);
     const isIn = last && last.type==='in';
-    h += `<div class="act-bar"><div class="act-btns"><button class="btn-tiny" style="${isIn?'background:#5B3E8E;color:#fff':''}" onclick="event.stopPropagation();markPresence('${kind}','${x.id}')">${isIn?'🏁 סיום עבודה באתר':'📍 הגעתי לאתר'}</button></div></div>`;
+    h += `<div class="act-bar"><div class="act-btns"><button class="btn-tiny" style="${isIn?'background:#6B5C96;color:#fff':''}" onclick="event.stopPropagation();markPresence('${kind}','${x.id}')">${isIn?'🏁 סיום עבודה באתר':'📍 הגעתי לאתר'}</button></div></div>`;
   }
   return h;
 }
@@ -2903,18 +2905,18 @@ async function openCustomerDoc(){
   if (!w){ toastMsg('הדפדפן חסם חלון — אשרו חלונות קופצים'); return; }
   w.document.write(`<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="UTF-8"><title>ריכוז עבודות — ${esc(stmtCust)}</title>
     <style>
-      body{font-family:'Heebo',Arial,sans-serif;margin:0;padding:30px;color:#1B1F2A;max-width:760px;margin:0 auto}
-      .hd{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #C9962E;padding-bottom:14px;margin-bottom:8px}
-      .brand{font-weight:900;font-size:24px;color:#C9962E}.brand span{color:#1B1F2A;font-weight:300;font-size:15px;letter-spacing:3px}
+      body{font-family:'Heebo',Arial,sans-serif;margin:0;padding:30px;color:#1F2A37;max-width:760px;margin:0 auto}
+      .hd{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #4A7FB5;padding-bottom:14px;margin-bottom:8px}
+      .brand{font-weight:900;font-size:24px;color:#4A7FB5}.brand span{color:#1F2A37;font-weight:300;font-size:15px;letter-spacing:3px}
       h1{font-size:19px;margin:0 0 3px}
       table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13px}
-      th{background:#1B1F2A;color:#fff;padding:8px;font-size:12.5px}
+      th{background:#1F2A37;color:#fff;padding:8px;font-size:12.5px}
       td{padding:8px;border:1px solid #DDD;vertical-align:top}
-      tr:nth-child(even) td{background:#FAF9F4}
-      .sum{background:#F5F3ED;font-weight:800;padding:10px 14px;border-radius:10px;margin-top:6px}
+      tr:nth-child(even) td{background:#F8F9FB}
+      .sum{background:#F4F6F8;font-weight:800;padding:10px 14px;border-radius:10px;margin-top:6px}
       .ft{margin-top:26px;text-align:center;font-size:12px;color:#888;border-top:1px solid #EEE;padding-top:10px}
       .np{margin:18px 0;text-align:center}
-      .np button{background:#1B1F2A;color:#fff;border:none;border-radius:10px;padding:12px 26px;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer}
+      .np button{background:#1F2A37;color:#fff;border:none;border-radius:10px;padding:12px 26px;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer}
       @media print{.np{display:none}}
     </style></head><body>
     <div class="hd"><div><h1>ריכוז עבודות שבוצעו</h1><div style="font-size:13px;color:#666">${esc(stmtCust)} · ${fmtDate(from)} — ${fmtDate(to)}</div></div>
@@ -2940,18 +2942,18 @@ async function openInvoiceDoc(kind, id){
   if (!w){ toastMsg('הדפדפן חסם חלון — אשרו חלונות קופצים'); return; }
   w.document.write(`<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="UTF-8"><title>אישור ביצוע — ${esc(cust)}</title>
     <style>
-      body{font-family:'Heebo',Arial,sans-serif;margin:0;padding:30px;color:#1B1F2A;max-width:700px;margin:0 auto}
-      .hd{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #C9962E;padding-bottom:14px;margin-bottom:20px}
-      .brand{font-weight:900;font-size:26px;color:#C9962E}.brand span{color:#1B1F2A;font-weight:300;font-size:16px;letter-spacing:3px}
+      body{font-family:'Heebo',Arial,sans-serif;margin:0;padding:30px;color:#1F2A37;max-width:700px;margin:0 auto}
+      .hd{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #4A7FB5;padding-bottom:14px;margin-bottom:20px}
+      .brand{font-weight:900;font-size:26px;color:#4A7FB5}.brand span{color:#1F2A37;font-weight:300;font-size:16px;letter-spacing:3px}
       h1{font-size:20px;margin:0 0 4px}
       table{width:100%;border-collapse:collapse;margin:14px 0}
       td{padding:9px 12px;border:1px solid #DDD;font-size:14px;vertical-align:top}
-      td.k{background:#F5F3ED;font-weight:800;width:150px}
+      td.k{background:#F4F6F8;font-weight:800;width:150px}
       .sig{margin-top:24px;border:1.5px solid #DDD;border-radius:10px;padding:14px;text-align:center}
       .sig img{max-width:320px;max-height:140px}
       .ft{margin-top:30px;text-align:center;font-size:12px;color:#888;border-top:1px solid #EEE;padding-top:12px}
       .np{margin:18px 0;text-align:center}
-      .np button{background:#1B1F2A;color:#fff;border:none;border-radius:10px;padding:12px 26px;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer}
+      .np button{background:#1F2A37;color:#fff;border:none;border-radius:10px;padding:12px 26px;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer}
       @media print{.np{display:none}}
     </style></head><body>
     <div class="hd"><div><h1>אישור ביצוע עבודה</h1><div style="font-size:13px;color:#666">מסמך לצירוף לחשבונית</div></div>
@@ -2986,10 +2988,10 @@ function clientUpdateBlock(c){
   if (!c.phone || READONLY || !USER) return '';
   let h = '';
   if (c.clientUpdated){
-    h += `<div class="act-label" style="color:#3E8E5A;margin-top:8px">✅ הלקוח עודכן · ${esc(c.clientUpdated.t)} (${esc(c.clientUpdated.by)})</div>`;
+    h += `<div class="act-label" style="color:#5C9A7A;margin-top:8px">✅ הלקוח עודכן · ${esc(c.clientUpdated.t)} (${esc(c.clientUpdated.by)})</div>`;
   }
   const label = c.status === 'נסגרה' ? '📱 עדכון סיום ללקוח' : c.clientUpdated ? '📱 עדכון נוסף ללקוח' : '📱 אישור קבלה ללקוח בוואטסאפ';
-  h += `<div class="act-bar"><div class="act-btns"><button class="btn-tiny" style="background:${c.clientUpdated?'#EFEDE6':'#3E8E5A'};color:${c.clientUpdated?'#2C6E48':'#fff'}" onclick="event.stopPropagation();sendClientUpdate('${c.id}')">${label}</button></div></div>`;
+  h += `<div class="act-bar"><div class="act-btns"><button class="btn-tiny" style="background:${c.clientUpdated?'#EDF0F3':'#5C9A7A'};color:${c.clientUpdated?'#417A5E':'#fff'}" onclick="event.stopPropagation();sendClientUpdate('${c.id}')">${label}</button></div></div>`;
   return h;
 }
 function sendClientUpdate(id){
@@ -3027,12 +3029,12 @@ function nudgeBlock(kind, x){
   const assignee = kind === 'task' ? x.assignee : x.technician;
   let h = '';
   if (x.nudge){
-    h += `<div class="req-banner" style="border-color:#D64545;background:#FBEAEA;color:#B33">👉 <b>${esc(x.nudge.by)}</b> מבקש לטפל בזה · ${esc(x.nudge.t||'')}`;
+    h += `<div class="req-banner" style="border-color:#C4625C;background:#FAF0EF;color:#B33">👉 <b>${esc(x.nudge.by)}</b> מבקש לטפל בזה · ${esc(x.nudge.t||'')}`;
     if (USER === assignee) h += `<div class="act-btns" style="margin-top:7px"><button class="btn-tiny ok" onclick="event.stopPropagation();ackNudge('${kind}','${x.id}')">קיבלתי ✓</button></div>`;
     else if (isAdmin()) h += `<div class="act-btns" style="margin-top:7px"><button class="btn-tiny" onclick="event.stopPropagation();ackNudge('${kind}','${x.id}')">✕ ביטול</button></div>`;
     h += `</div>`;
   } else if (isAdmin() && !final && assignee && assignee !== USER){
-    h += `<div class="act-bar"><div class="act-btns"><button class="btn-tiny" style="background:#FBEAEA;color:#B33" onclick="event.stopPropagation();sendNudge('${kind}','${x.id}')">👉 נדנוד ל${esc(assignee)}</button></div></div>`;
+    h += `<div class="act-bar"><div class="act-btns"><button class="btn-tiny" style="background:#FAF0EF;color:#B33" onclick="event.stopPropagation();sendNudge('${kind}','${x.id}')">👉 נדנוד ל${esc(assignee)}</button></div></div>`;
   }
   return h;
 }
@@ -3069,11 +3071,11 @@ function billingBlock(kind, x){
   if (!final) return '';
   if (x.billing){
     return x.billing.state === 'billed'
-      ? `<div class="act-bar"><div class="act-label" style="color:#3E8E5A">💳 חויב ✓${x.billing.inv ? ` · חשבונית ${esc(x.billing.inv)}` : ''}${x.billing.by?` · ${esc(x.billing.by)}`:''}</div>
+      ? `<div class="act-bar"><div class="act-label" style="color:#5C9A7A">💳 חויב ✓${x.billing.inv ? ` · חשבונית ${esc(x.billing.inv)}` : ''}${x.billing.by?` · ${esc(x.billing.by)}`:''}</div>
          ${isAdmin()?`<div class="act-btns"><button class="btn-tiny" onclick="event.stopPropagation();openInvoiceDoc('${kind}','${x.id}')">🧾 מסמך</button><button class="btn-tiny" onclick="event.stopPropagation();emailItem('${kind}','${x.id}')">📧 מייל</button></div>`:''}</div>`
       : `<div class="act-bar"><div class="act-label" style="color:#8A8F9C">➖ ללא חיוב${x.billing.by?` · ${esc(x.billing.by)}`:''}</div></div>`;
   }
-  let h = `<div class="act-bar"><div class="act-label" style="color:#C9962E">💳 ממתין לחיוב</div>`;
+  let h = `<div class="act-bar"><div class="act-label" style="color:#4A7FB5">💳 ממתין לחיוב</div>`;
   if (isAdmin()) h += `<div class="act-btns"><button class="btn-tiny ok" onclick="event.stopPropagation();markBilled('${kind}','${x.id}')">✓ חויב</button><button class="btn-tiny" onclick="event.stopPropagation();markNoCharge('${kind}','${x.id}')">ללא חיוב</button><button class="btn-tiny" onclick="event.stopPropagation();openInvoiceDoc('${kind}','${x.id}')">🧾 מסמך</button><button class="btn-tiny" onclick="event.stopPropagation();emailItem('${kind}','${x.id}')">📧 מייל</button></div>`;
   return h + `</div>`;
 }
@@ -3102,7 +3104,7 @@ function drawBillArchive(){
     const billed = r.x.billing.state === 'billed';
     h += `<div class="bill-row">
       <div class="bill-main"><div class="bill-what">${esc(r.cust)} — ${esc(r.what)}</div>
-      <div class="bill-sub"><span style="color:${billed?'#3E8E5A':'#8A8F9C'};font-weight:700">${billed?'✓ חויב':'➖ ללא חיוב'}</span>${r.x.billing.inv?' · חשבונית '+esc(r.x.billing.inv):''} · ${fmtDate(r.x.billing.d||'')}${r.x.billing.by?' · '+esc(r.x.billing.by):''}</div></div>
+      <div class="bill-sub"><span style="color:${billed?'#5C9A7A':'#8A8F9C'};font-weight:700">${billed?'✓ חויב':'➖ ללא חיוב'}</span>${r.x.billing.inv?' · חשבונית '+esc(r.x.billing.inv):''} · ${fmtDate(r.x.billing.d||'')}${r.x.billing.by?' · '+esc(r.x.billing.by):''}</div></div>
       <div class="bill-btns"><button class="btn-tiny" onclick="unBill('${r.kind}','${r.x.id}')">↩ החזרה</button></div>
     </div>`;
   });
@@ -3380,14 +3382,14 @@ function claimBlock(kind, x){
     if (isAdmin()) return `<div class="claim-row" style="display:block">
       <div class="act-label">🙋 <b>${esc(req.by)}</b> מבקש לקחת</div>
       <div class="act-btns"><button class="btn-mini" onclick="event.stopPropagation();approveClaim('${kind}','${x.id}')">✓ אישור</button>
-      <button class="btn-mini" style="background:#D64545" onclick="event.stopPropagation();denyClaim('${kind}','${x.id}')">✕ דחייה</button></div></div>`;
+      <button class="btn-mini" style="background:#C4625C" onclick="event.stopPropagation();denyClaim('${kind}','${x.id}')">✕ דחייה</button></div></div>`;
     if (req.by === USER) return `<div class="claim-row">⏳ הבקשה שלך ממתינה לאישור מנהל</div>`;
     return `<div class="claim-row">🙋 ${esc(req.by)} ביקש לקחת את הפריט</div>`;
   }
   const assignee = kind==='task' ? x.assignee : x.technician;
   const closed = kind==='task' ? x.status==='אושר' : x.status==='נסגרה';
   if (!isAdmin() && !closed && assignee !== USER)
-    return `<div class="claim-row" style="display:block"><div class="act-btns"><button class="btn-mini" style="background:#3B6EA5" onclick="event.stopPropagation();requestClaim('${kind}','${x.id}')">🙋 בקש לקחת אליי</button></div>`;
+    return `<div class="claim-row" style="display:block"><div class="act-btns"><button class="btn-mini" style="background:#6C8FB3" onclick="event.stopPropagation();requestClaim('${kind}','${x.id}')">🙋 בקש לקחת אליי</button></div>`;
   return '';
 }
 function requestClaim(kind, id){
@@ -3422,7 +3424,7 @@ function pendingCard(){
   return `<div class="card"><div class="card-title urgent-title">🙋 בקשות ממתינות לאישור (${reqs.length})</div>
     ${reqs.map(r=>`<div class="claim-row"><b>${esc(r.x.claimReq.by)}</b> ← ${esc(r.label)}
       <button class="btn-mini" onclick="approveClaim('${r.kind}','${r.x.id}')">אישור</button>
-      <button class="btn-mini" style="background:#D64545" onclick="denyClaim('${r.kind}','${r.x.id}')">דחייה</button></div>`).join('')}
+      <button class="btn-mini" style="background:#C4625C" onclick="denyClaim('${r.kind}','${r.x.id}')">דחייה</button></div>`).join('')}
   </div>`;
 }
 function showUserModal(){
@@ -3541,7 +3543,7 @@ function renderWlog(){
       </div>
       ${todays.length?`<div class="settings-sub" style="margin-top:8px">היום דווחו ${todays.length} יומנים${wlAdmin()?' · '+esc(todays.map(l=>l.createdByName).join(', ')):''}</div>`:''}
     </div>
-    ${WL_ERR?`<div class="card" style="border:1.5px solid #F0C6C6;background:#FFF8F8;color:#B23A3A;font-weight:700">⚠️ לא ניתן לטעון יומנים${WL_ERR==='permission-denied'?' — חוקי הגישה ב-Firebase חוסמים קריאה של יומני הצוות':' — בדקו חיבור'}</div>`:''}
+    ${WL_ERR?`<div class="card" style="border:1.5px solid #EBD3D0;background:#FCF7F6;color:#A24F4A;font-weight:700">⚠️ לא ניתן לטעון יומנים${WL_ERR==='permission-denied'?' — חוקי הגישה ב-Firebase חוסמים קריאה של יומני הצוות':' — בדקו חיבור'}</div>`:''}
     ${wlAdmin()?wlDayStatusCard():''}
     ${wlAdmin()?`<div class="card" style="padding-bottom:6px">
       <div class="wl-tabs">
@@ -3626,7 +3628,7 @@ function openWlogView(id){
       <button class="btn-secondary" onclick="waWlog('${l.id}')">💬 וואטסאפ</button>
       ${canEdit?`<button class="btn-secondary" onclick="openWlogForm('${l.id}')">✏️ עריכה</button>`:''}
       ${!canEdit&&mineWl?`<div class="settings-sub" style="width:100%">עברו יותר מ-${WL_EDIT_DAYS} ימים — לתיקון היומן יש לפנות למנהל</div>`:''}
-      ${wlAdmin()?`<button class="btn-tiny" style="background:#D64545" onclick="deleteWlog('${l.id}')">🗑 מחיקה</button>`:''}
+      ${wlAdmin()?`<button class="btn-tiny" style="background:#C4625C" onclick="deleteWlog('${l.id}')">🗑 מחיקה</button>`:''}
     </div>`);
   hydratePhotos();
 }
@@ -3647,7 +3649,7 @@ function openWlogForm(id){
   if (ex) WF.siteSel = ex.site && ex.site.kind==='casual' ? 'casual:'+(ex.site.name||'') : ex.site && ex.site.kind==='branch' ? 'b:'+MAXSTOCK_BRANCHES.findIndex(b=>b.n===ex.site.name||b.o===ex.site.name) : 'p:'+ex.projectId;
   modalShell(ex ? "עריכת יומן " + wlNum(ex.number) : 'יומן עבודה חדש', `
     <div class="wl-head">
-      <div><span class="settings-sub">תאריך העבודה</span><br><input type="date" id="wf_date" value="${esc(WF.date)}" max="${today()}" onchange="WF.date=this.value||today();" style="padding:4px 6px;font-weight:700;font-family:inherit;border:1.5px solid #E2DFD5;border-radius:8px;max-width:150px"></div>
+      <div><span class="settings-sub">תאריך העבודה</span><br><input type="date" id="wf_date" value="${esc(WF.date)}" max="${today()}" onchange="WF.date=this.value||today();" style="padding:4px 6px;font-weight:700;font-family:inherit;border:1.5px solid #E2E6EB;border-radius:8px;max-width:150px"></div>
       <div><span class="settings-sub">ממלא היומן</span><br><b>${esc(WF.crew[0]&&ex?ex.createdByName:USER)}</b></div>
       <div><span class="settings-sub">מס' יומן</span><br><b>${WF.number!=null?wlNum(WF.number):'יינתן בשמירה'}</b></div>
     </div>
@@ -3680,7 +3682,7 @@ function openWlogForm(id){
 
     <label>חתימת המזמין / המפקח — שם החותם</label>
     <input id="rp_signname" value="${esc(WF.signName||'')}" placeholder="שם מלא (לא חובה)">
-    <canvas id="rp_sign" width="640" height="240" style="width:100%;height:120px;border:1.5px dashed #C9962E;border-radius:10px;background:#fff;touch-action:none"></canvas>
+    <canvas id="rp_sign" width="640" height="240" style="width:100%;height:120px;border:1.5px dashed #4A7FB5;border-radius:10px;background:#fff;touch-action:none"></canvas>
     <div class="task-actions" style="margin-top:6px"><button class="btn-tiny" onclick="clearSign()">✕ ניקוי חתימה</button></div>
 
     <div class="form-actions">
@@ -4071,30 +4073,30 @@ async function printWlog(id){
   w.document.write(`<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="UTF-8">
     <title>יומן עבודה ${wlNum(l.number)} — ${esc(wlSiteName(l))}</title>
     <style>
-      body{font-family:'Heebo',Arial,sans-serif;margin:0 auto;padding:26px;color:#1B1F2A;max-width:760px}
-      .hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #C9962E;padding-bottom:12px;margin-bottom:6px}
-      .brand{font-weight:900;font-size:24px;color:#C9962E}
-      .brand span{color:#1B1F2A;font-weight:300;font-size:15px;letter-spacing:3px}
+      body{font-family:'Heebo',Arial,sans-serif;margin:0 auto;padding:26px;color:#1F2A37;max-width:760px}
+      .hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #4A7FB5;padding-bottom:12px;margin-bottom:6px}
+      .brand{font-weight:900;font-size:24px;color:#4A7FB5}
+      .brand span{color:#1F2A37;font-weight:300;font-size:15px;letter-spacing:3px}
       h1{font-size:23px;margin:10px 0 2px}
-      .num{font:700 22px ui-monospace,monospace;color:#D64545;letter-spacing:1px}
+      .num{font:700 22px ui-monospace,monospace;color:#C4625C;letter-spacing:1px}
       table{width:100%;border-collapse:collapse;margin:10px 0}
-      th,td{border:1px solid #1B1F2A;padding:7px 9px;font-size:14px;vertical-align:top}
+      th,td{border:1px solid #1F2A37;padding:7px 9px;font-size:14px;vertical-align:top}
       th{background:#E6ECFB;font-size:13px}
-      td.k{background:#F5F3ED;font-weight:800;width:110px}
-      .cap{background:#E6ECFB;border:1px solid #1B1F2A;border-bottom:0;padding:6px;text-align:center;font-weight:800;font-size:14px}
+      td.k{background:#F4F6F8;font-weight:800;width:110px}
+      .cap{background:#E6ECFB;border:1px solid #1F2A37;border-bottom:0;padding:6px;text-align:center;font-weight:800;font-size:14px}
       .notes{display:flex;gap:10px;margin-top:10px}
-      .notes>div{flex:1;border:1px solid #1B1F2A;min-height:78px}
-      .notes .t{background:#E6ECFB;border-bottom:1px solid #1B1F2A;padding:5px;font-weight:800;font-size:13px;text-align:center}
+      .notes>div{flex:1;border:1px solid #1F2A37;min-height:78px}
+      .notes .t{background:#E6ECFB;border-bottom:1px solid #1F2A37;padding:5px;font-weight:800;font-size:13px;text-align:center}
       .notes .b{padding:8px;font-size:14px;white-space:pre-wrap}
       .sigs{display:flex;gap:10px;margin-top:10px}
-      .sigs>div{flex:1;border:1px solid #1B1F2A;text-align:center}
-      .sigs .t{background:#E6ECFB;border-bottom:1px solid #1B1F2A;padding:5px;font-weight:800;font-size:13px}
+      .sigs>div{flex:1;border:1px solid #1F2A37;text-align:center}
+      .sigs .t{background:#E6ECFB;border-bottom:1px solid #1F2A37;padding:5px;font-weight:800;font-size:13px}
       .sigs .b{height:104px;display:flex;align-items:center;justify-content:center}
       .sigs img{max-width:94%;max-height:96px}
-      .shots{display:flex;flex-wrap:wrap;gap:8px;border:1px solid #1B1F2A;border-top:0;padding:8px}
+      .shots{display:flex;flex-wrap:wrap;gap:8px;border:1px solid #1F2A37;border-top:0;padding:8px}
       .shots img{width:calc(33.333% - 6px);border:1px solid #DDD;border-radius:4px;object-fit:cover;aspect-ratio:4/3}
       .np{margin:20px 0;text-align:center}
-      .np button{background:#1B1F2A;color:#fff;border:0;border-radius:10px;padding:12px 26px;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer}
+      .np button{background:#1F2A37;color:#fff;border:0;border-radius:10px;padding:12px 26px;font-family:inherit;font-weight:800;font-size:15px;cursor:pointer}
       .ft{margin-top:22px;text-align:center;font-size:11px;color:#888;border-top:1px solid #EEE;padding-top:10px}
       @media print{.np{display:none} body{padding:0}}
     </style></head><body>

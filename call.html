@@ -3,48 +3,48 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#1B1F2A">
+<meta name="theme-color" content="#1F2A37">
 <title>VAS Security · פתיחת קריאת שירות</title>
 <meta property="og:title" content="VAS Security · פתיחת קריאת שירות">
 <meta property="og:description" content="VAS Security Technology LTD — מצלמות, גילוי אש, בקרת כניסה ותקשורת. פתיחת קריאת שירות מהירה.">
 <meta property="og:image" content="https://avishayvas.github.io/Vas-app/icon-512.png">
 <meta property="og:url" content="https://avishayvas.github.io/Vas-app/call.html">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231B1F2A'/><text x='50' y='68' font-size='48' font-weight='900' text-anchor='middle' fill='%23C9962E' font-family='Arial'>V</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231F2A37'/><text x='50' y='68' font-size='48' font-weight='900' text-anchor='middle' fill='%234A7FB5' font-family='Arial'>V</text></svg>">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap');
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { max-width: 100%; overflow-x: hidden; }
-body { font-family: 'Heebo', sans-serif; background: #1B1F2A; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 24px 16px; }
-.box { background: #F5F3ED; border-radius: 18px; padding: 26px 22px; width: 100%; max-width: 460px; }
-.brand { font-weight: 900; font-size: 26px; letter-spacing: 1px; color: #C9962E; text-align: center; }
-.brand span { color: #1B1F2A; font-weight: 300; font-size: 17px; letter-spacing: 3px; }
+body { font-family: 'Heebo', sans-serif; background: #1F2A37; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 24px 16px; }
+.box { background: #F4F6F8; border-radius: 18px; padding: 26px 22px; width: 100%; max-width: 460px; }
+.brand { font-weight: 900; font-size: 26px; letter-spacing: 1px; color: #4A7FB5; text-align: center; }
+.brand span { color: #1F2A37; font-weight: 300; font-size: 17px; letter-spacing: 3px; }
 .sub { text-align: center; font-size: 14px; color: #555B69; margin: 4px 0 20px; font-weight: 500; }
 label { display: block; font-size: 13px; font-weight: 700; color: #555B69; margin: 14px 0 5px; }
-input, select, textarea { width: 100%; padding: 13px; border: 1.5px solid #DDD9CC; border-radius: 10px; font-family: inherit; font-size: 16px; background: #fff; }
-input:focus, select:focus, textarea:focus { outline: 2px solid #C9962E; border-color: #C9962E; }
+input, select, textarea { width: 100%; padding: 13px; border: 1.5px solid #DADFE6; border-radius: 10px; font-family: inherit; font-size: 16px; background: #fff; }
+input:focus, select:focus, textarea:focus { outline: 2px solid #4A7FB5; border-color: #4A7FB5; }
 .urg-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.urg-btn { padding: 11px 4px; border-radius: 10px; border: 1.5px solid #DDD9CC; background: #fff; font-family: inherit; font-weight: 700; font-size: 13.5px; cursor: pointer; }
-.urg-btn.sel { border-color: #1B1F2A; background: #1B1F2A; color: #fff; }
-.urg-btn.sel.hot { background: #D64545; border-color: #D64545; }
-.submit { width: 100%; margin-top: 22px; background: #C9962E; color: #fff; border: none; border-radius: 12px; padding: 15px; font-family: inherit; font-weight: 800; font-size: 17px; cursor: pointer; }
+.urg-btn { padding: 11px 4px; border-radius: 10px; border: 1.5px solid #DADFE6; background: #fff; font-family: inherit; font-weight: 700; font-size: 13.5px; cursor: pointer; }
+.urg-btn.sel { border-color: #1F2A37; background: #1F2A37; color: #fff; }
+.urg-btn.sel.hot { background: #C4625C; border-color: #C4625C; }
+.submit { width: 100%; margin-top: 22px; background: #4A7FB5; color: #fff; border: none; border-radius: 12px; padding: 15px; font-family: inherit; font-weight: 800; font-size: 17px; cursor: pointer; }
 .submit:disabled { opacity: .5; }
-.err { color: #D64545; font-size: 13.5px; font-weight: 600; margin-top: 10px; min-height: 18px; text-align: center; }
+.err { color: #C4625C; font-size: 13.5px; font-weight: 600; margin-top: 10px; min-height: 18px; text-align: center; }
 .done { text-align: center; padding: 30px 10px; display: none; }
 .done .big { font-size: 52px; }
-.done h2 { margin: 12px 0 8px; color: #1B1F2A; }
+.done h2 { margin: 12px 0 8px; color: #1F2A37; }
 .done p { color: #555B69; font-size: 15px; line-height: 1.6; }
 .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.tile { background: #fff; border: 1.5px solid #DDD9CC; border-radius: 12px; padding: 12px 4px 10px; text-align: center; font-family: inherit; font-weight: 700; font-size: 13px; color: #1B1F2A; cursor: pointer; line-height: 1.25; }
+.tile { background: #fff; border: 1.5px solid #DADFE6; border-radius: 12px; padding: 12px 4px 10px; text-align: center; font-family: inherit; font-weight: 700; font-size: 13px; color: #1F2A37; cursor: pointer; line-height: 1.25; }
 .tile .ic { display: block; font-size: 26px; margin-bottom: 4px; }
-.tile.sel { border-color: #C9962E; background: #FBF2DC; box-shadow: 0 0 0 2px #C9962E inset; }
+.tile.sel { border-color: #4A7FB5; background: #E6EEF7; box-shadow: 0 0 0 2px #4A7FB5 inset; }
 .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .chips.three { grid-template-columns: repeat(3, 1fr); }
-.chip { display: flex; align-items: center; gap: 9px; min-height: 54px; background: #fff; border: 1.5px solid #E2DED2; border-radius: 12px; padding: 8px 11px; font-family: inherit; font-weight: 600; font-size: 13.5px; line-height: 1.3; color: #1B1F2A; text-align: right; cursor: pointer; transition: border-color .12s, background .12s; }
+.chip { display: flex; align-items: center; gap: 9px; min-height: 54px; background: #fff; border: 1.5px solid #E2DED2; border-radius: 12px; padding: 8px 11px; font-family: inherit; font-weight: 600; font-size: 13.5px; line-height: 1.3; color: #1F2A37; text-align: right; cursor: pointer; transition: border-color .12s, background .12s; }
 .chip::before { content: ''; flex: 0 0 18px; height: 18px; border: 2px solid #C8C3B4; border-radius: 50%; background: #fff; box-sizing: border-box; }
 .chips.multi .chip::before { border-radius: 5px; }
-.chip.sel { border-color: #C9962E; background: #FBF2DC; box-shadow: 0 0 0 1px #C9962E inset; }
-.chip.sel::before { border-color: #C9962E; background: #C9962E url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat; }
+.chip.sel { border-color: #4A7FB5; background: #E6EEF7; box-shadow: 0 0 0 1px #4A7FB5 inset; }
+.chip.sel::before { border-color: #4A7FB5; background: #4A7FB5 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat; }
 .chips.three .chip { justify-content: center; text-align: center; padding: 8px 6px; }
 .chips.three .chip::before { display: none; }
 .chip.wide { grid-column: 1 / -1; justify-content: center; }
@@ -61,7 +61,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid #C9962E; border-c
 <div class="box">
   <div class="brand">VAS <span>SECURITY</span></div>
   <div class="sub">פתיחת קריאת שירות · VAS Security Technology LTD</div>
-  <div style="background:#FBF7EE;border:1px dashed #C9962E;border-radius:10px;padding:10px 12px;font-size:13.5px;color:#7A5E1E;font-weight:600;text-align:center;margin-bottom:4px">💡 ככל שתפרטו יותר — נגיע מוכנים עם הציוד המתאים ונטפל מהר יותר</div>
+  <div style="background:#F2F6FA;border:1px dashed #4A7FB5;border-radius:10px;padding:10px 12px;font-size:13.5px;color:#7A5E1E;font-weight:600;text-align:center;margin-bottom:4px">💡 ככל שתפרטו יותר — נגיע מוכנים עם הציוד המתאים ונטפל מהר יותר</div>
 
   <div id="form">
     <label>שם מלא *</label>
@@ -110,7 +110,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid #C9962E; border-c
 
     <label>📷 תמונות מהאתר (עד 3, לא חובה)</label>
     <input type="file" id="f_photos" accept="image/*" multiple style="display:none" onchange="addPhotos(this.files)">
-    <button type="button" onclick="document.getElementById('f_photos').click()" style="width:100%;padding:12px;border:1.5px dashed #C9962E;border-radius:10px;background:#FBF7EE;color:#7A5E1E;font-family:inherit;font-weight:700;font-size:14px;cursor:pointer">📷 צילום / בחירת תמונות</button>
+    <button type="button" onclick="document.getElementById('f_photos').click()" style="width:100%;padding:12px;border:1.5px dashed #4A7FB5;border-radius:10px;background:#F2F6FA;color:#7A5E1E;font-family:inherit;font-weight:700;font-size:14px;cursor:pointer">📷 צילום / בחירת תמונות</button>
     <div id="thumbs" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"></div>
 
     <label>מתי נוח לכם? <span style="font-weight:500">(לא חובה)</span></label>
@@ -170,8 +170,8 @@ function compressImage(src, cb){
 }
 function renderThumbs(){
   document.getElementById('thumbs').innerHTML = pendingPhotos.map((p,i)=>
-    `<div style="position:relative"><img src="${p}" style="width:74px;height:74px;object-fit:cover;border-radius:10px;border:1.5px solid #DDD9CC">
-     <button type="button" onclick="pendingPhotos.splice(${i},1);renderThumbs()" style="position:absolute;top:-6px;left:-6px;width:22px;height:22px;border-radius:50%;border:none;background:#D64545;color:#fff;font-weight:800;cursor:pointer;line-height:1">✕</button></div>`).join('');
+    `<div style="position:relative"><img src="${p}" style="width:74px;height:74px;object-fit:cover;border-radius:10px;border:1.5px solid #DADFE6">
+     <button type="button" onclick="pendingPhotos.splice(${i},1);renderThumbs()" style="position:absolute;top:-6px;left:-6px;width:22px;height:22px;border-radius:50%;border:none;background:#C4625C;color:#fff;font-weight:800;cursor:pointer;line-height:1">✕</button></div>`).join('');
 }
 const TOPICS = [
   { k:'מצלמות אבטחה', ic:'📹', t:'מצלמות',
