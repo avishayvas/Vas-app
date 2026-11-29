@@ -11,8 +11,8 @@
  * להריץ פעם אחת את הפונקציה setup ולאשר הרשאות. זהו.
  */
 const PROJECT = 'vas-schedule';
-const MANAGERS = ['avishay@s-vsecurity.com', 'office@s-vsecurity.com'];
-const NOT_CHECKED = ['אבישי', 'הילה'];   // לא נבדקים (הנהלה ומשרד)
+const MANAGERS = ['avishay@s-vsecurity.com', 'office@s-vsecurity.com', 'ben@s-vsecurity.com'];
+const NOT_CHECKED = ['אבישי', 'הילה', 'בן בר-גיל'];   // לא נבדקים (הנהלה ומשרד)
 const APP_URL = 'https://avishayvas.github.io/Vas-app';
 const WORK_DAYS = [0, 1, 2, 3, 4];   // ראשון=0 … חמישי=4
 const STRIKE_WINDOW_DAYS = 30;

@@ -342,8 +342,8 @@ async function saveCheckin(rec){
 }
 
 const READONLY = new URLSearchParams(location.search).get('view') === '1';
-const ADMINS = ["אבישי","ליאל","הילה","בן"];
-const HOURS_ADMINS = ["אבישי","הילה"];
+const ADMINS = ["אבישי","ליאל","הילה","בן בר-גיל"];
+const HOURS_ADMINS = ["אבישי","הילה","בן בר-גיל"];
 const isHoursAdmin = () => HOURS_ADMINS.includes(USER);
 let USER = localStorage.getItem('vas:user') || '';
 const isAdmin = () => ADMINS.includes(USER);
@@ -522,7 +522,7 @@ const HELP = {
   workday: { t:'דוח ימי עבודה', b:'לכל עובד ולכל יום: <b>מתי התחיל</b>, <b>מתי סיים</b> וכמה שעות עבד — לפי הלחיצות במסך הבית.<br><br>⚠️ יום שהתחיל בלי סימון סיום מסומן, כדי להשלים מול העובד.<br><br>באקסל יש גם קישור למפה של מיקום ההתחלה והסיום.<br><br>זה דוח נפרד מ"נוכחות באתרים", שמראה מתי עבדו על כל משימה.' },
   leads: { t:'קריאות מלקוחות', b:'לקוחות יכולים לפתוח קריאת שירות בעצמם דרך קישור ייעודי — בלי סיסמה ובלי גישה למערכת.<br><br>הפניות מגיעות לכאן, ממוינות לפי דחיפות. <b>✔ קליטה כקריאה</b> מכניסה אותן לרשימת הקריאות הרגילה לשיבוץ טכנאי.' },
   team: { t:'ניהול צוות וכניסות', b:'<b>הוספת עובד:</b> ＋ הוספה ← שם ותפקיד.<br><br><b>יצירת כניסה עם סיסמה:</b> לוחצים על העובד ← מזינים את האימייל האישי שלו (עדיף אמיתי, בשביל שחזור סיסמה) ← "🔑 צור כניסה" ← קובעים סיסמה ראשונית ← שולחים לו את הפרטים בוואטסאפ.<br><br>🔑 ליד שם = יש לו כניסה פעילה.<br><br><b>חסימת עובד:</b> דרך Firebase ← Authentication ← Users ← Disable.' },
-  presence: { t:'נוכחות ושעות', b:'כשלוחצים <b>"📍 הגעתי לאתר"</b> — נרשמות השעה ונקודת ה-GPS. בסיום — <b>"🏁 סיום עבודה באתר"</b>.<br><br><b>פרטיות:</b> כל עובד רואה על הכרטיסים <b>רק את הרישומים של עצמו</b>. דוח השעות המרוכז — עם חישוב שעות ליום ולתקופה, ואפשרות לדוח פר עובד — זמין לאבישי ולהילה בלבד.<br><br>⚠️ רישום הגעה בלי סימון סיום מסומן בדוח, כדי להשלים ידנית מול העובד.' },
+  presence: { t:'נוכחות ושעות', b:'כשלוחצים <b>"📍 הגעתי לאתר"</b> — נרשמות השעה ונקודת ה-GPS. בסיום — <b>"🏁 סיום עבודה באתר"</b>.<br><br><b>פרטיות:</b> כל עובד רואה על הכרטיסים <b>רק את הרישומים של עצמו</b>. דוח השעות המרוכז — עם חישוב שעות ליום ולתקופה, ואפשרות לדוח פר עובד — זמין למנהלים בלבד.<br><br>⚠️ רישום הגעה בלי סימון סיום מסומן בדוח, כדי להשלים ידנית מול העובד.' },
   recurring: { t:'משימות חוזרות', b:'משימות שחוזרות במחזוריות קבועה — בדיקת גלאים רבעונית, אחזקה חודשית — נוצרות <b>אוטומטית</b> במועד, בלי לזכור.<br><br>מגדירים פעם אחת: מה, איפה, מי אחראי, כל כמה ימים ומתי הפעם הראשונה. במועד — נוצרת משימה רגילה עם תאריך יעד, מסומנת 🔁, והמועד הבא מתקדם לבד.<br><br>ניהול למנהלים בלבד.' },
   billing: { t:'צינור החיוב', b:'כל עבודה שמסתיימת — משימה שאושרה או קריאה שנסגרה — נכנסת אוטומטית למצב <b>💳 ממתין לחיוב</b>.<br><br><b>בדשבורד</b> (מנהלים): רשימת כל הממתינות. אחרי שהוצאתם חשבונית — "✓ חויב" (עם מספר חשבונית). עבודה באחריות או כלולה בחוזה — "ללא חיוב".<br><br><b>דוח החיוב</b> (לשונית דוחות): בוחרים טווח תאריכים ומקבלים את כל העבודות שהושלמו, מקובצות לפי לקוח, עם דיווחי הביצוע והכמויות — מוכן להנהלת חשבונות.<br><br>המנהלים מקבלים גם התראה במכשיר בכל פעם שטכנאי מסיים עבודה.' },
   notifs: { t:'התראות', b:'אחרי הפעלה, המכשיר יקפיץ התראה על כל <b>קריאת שירות חדשה</b> (כולל מטופס הלקוחות) ועל כל <b>משימה חדשה</b> שמישהו אחר פתח.<br><br><b>חשוב לדעת:</b> ההתראות מגיעות כשהאפליקציה פתוחה — גם ברקע או בטאב אחר. אם סגרתם אותה לגמרי, ההתראה תגיע ברגע שתפתחו שוב.<br><br>מפעילים פעם אחת בכל מכשיר. אם לחצתם "חסימה" בטעות — הגדרות הדפדפן ← התראות ← לאשר לאתר.' },
@@ -629,7 +629,7 @@ function workdays(from, to, person){
 }
 const mapLink = c => c && c.lat ? `https://maps.google.com/?q=${c.lat},${c.lng}` : '';
 function buildWorkdayReport(from, to, person){
-  if (!isHoursAdmin()) return 'דוח ימי עבודה זמין לאבישי והילה בלבד';
+  if (!isHoursAdmin()) return 'דוח ימי עבודה זמין למנהלים בלבד';
   const rows = workdays(from, to, person);
   let msg = `*דוח נוכחות ושעות — התחלה וסיום יום*\n📅 ${fmtDate(from)} — ${fmtDate(to)}${person ? '\n👷 ' + person : ''}\n`;
   if (!rows.length) return msg + '\nאין סימוני התחלה/סיום יום בתקופה זו';
@@ -654,7 +654,7 @@ function buildWorkdayReport(from, to, person){
   return msg + '\n_VAS Security Technology LTD_';
 }
 function exportWorkdayXlsx(){
-  if (!isHoursAdmin()){ toastMsg('לאבישי והילה בלבד'); return; }
+  if (!isHoursAdmin()){ toastMsg('למנהלים בלבד'); return; }
   const list = workdays(wdFrom, wdTo, wdWho);
   if (!list.length){ toastMsg('אין סימוני יום עבודה בתקופה'); return; }
   const rows = [['עובד','תאריך','התחלת יום','סיום יום','שעות','הערות','מיקום התחלה','מיקום סיום']];
@@ -3138,7 +3138,7 @@ function fmtDur(mins){
 }
 function toMins(t){ const [h,m] = (t||'0:0').split(':').map(Number); return h*60+m; }
 function buildPresenceReport(from, to, person){
-  if (!isHoursAdmin()) return 'דוח נוכחות זמין לאבישי והילה בלבד';
+  if (!isHoursAdmin()) return 'דוח נוכחות זמין למנהלים בלבד';
   const ev = [];
   const add = (p, where) => { if (p.d >= from && p.d <= to && (!person || p.by === person)) ev.push({ by:p.by, type:p.type, d:p.d, t:p.t, where, lat:p.lat, lng:p.lng, noGps:p.noGps }); };
   S.tasks.forEach(t => (t.presence||[]).forEach(p => add(p, projName(t.projectId) + (t.location ? ' · ' + t.location : ''))));
@@ -3216,7 +3216,7 @@ function exportBillingXlsx(){
   downloadXlsx(rows, 'חיוב', 'vas-billing-' + from + '-to-' + to + '.xlsx');
 }
 function exportPresenceXlsx(){
-  if (!isHoursAdmin()){ toastMsg('לאבישי והילה בלבד'); return; }
+  if (!isHoursAdmin()){ toastMsg('למנהלים בלבד'); return; }
   const from = presFrom, to = presTo, person = presWho;
   const ev = [];
   const add = (p, where) => { if (p.d >= from && p.d <= to && (!person || p.by === person)) ev.push({ ...p, where }); };
@@ -3495,7 +3495,8 @@ function copyViewLink(){
 const WL_COL = db.collection('worklogs');
 const WL_META = db.collection('worklog_meta');
 const WL_SITES = db.collection('worklog_sites');
-const WL_ADMIN_EMAILS = ['avishay@s-vsecurity.com','office@s-vsecurity.com'];
+const WL_ADMIN_EMAILS = ['avishay@s-vsecurity.com','office@s-vsecurity.com','ben@s-vsecurity.com'];
+const WL_EDIT_DAYS = 7;   // עובד יכול לתקן יומן שלו עד 7 ימים אחורה; אחרי זה — מנהל בלבד
 const WL_UNITS = ["יח'","מ'","נק'","קומפ'","שעות","ימים"];
 const WL_FIRST_NUMBER = 1;
 const wlAdmin = () => !!authUser && WL_ADMIN_EMAILS.includes((authUser.email||'').toLowerCase());
@@ -3600,7 +3601,8 @@ function wlogCard(l){
 /* ---------- צפייה ---------- */
 function openWlogView(id){
   const l = WLOGS.find(x=>x.id===id); if(!l) return;
-  const canEdit = wlAdmin() || (l.createdBy===(authUser&&authUser.uid) && l.date===today());
+  const mineWl = l.createdBy===(authUser&&authUser.uid);
+  const canEdit = wlAdmin() || (mineWl && l.date >= addDays(today(), -WL_EDIT_DAYS));
   modalShell("יומן עבודה מס' " + wlNum(l.number), `
     <div class="wl-view">
       <div><b>תאריך:</b> ${esc(fmtDate(l.date))} · <b>מילא:</b> ${esc(l.createdByName||'')}</div>
@@ -3622,6 +3624,7 @@ function openWlogView(id){
       ${wlAdmin()?`<button class="btn-secondary" onclick="exportOneWlog('${l.id}')">📊 אקסל של היומן הזה</button>`:''}
       <button class="btn-secondary" onclick="waWlog('${l.id}')">💬 וואטסאפ</button>
       ${canEdit?`<button class="btn-secondary" onclick="openWlogForm('${l.id}')">✏️ עריכה</button>`:''}
+      ${!canEdit&&mineWl?`<div class="settings-sub" style="width:100%">עברו יותר מ-${WL_EDIT_DAYS} ימים — לתיקון היומן יש לפנות למנהל</div>`:''}
       ${wlAdmin()?`<button class="btn-tiny" style="background:#D64545" onclick="deleteWlog('${l.id}')">🗑 מחיקה</button>`:''}
     </div>`);
   hydratePhotos();
