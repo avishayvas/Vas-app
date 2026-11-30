@@ -3519,10 +3519,29 @@ function startWlogSync(){
     WLOGS = qs.docs.map(d=>d.data()).sort((a,b)=>(b.date+(b.createdAt||'')).localeCompare(a.date+(a.createdAt||'')));
     WL_ERR = '';
     if (S && tab==='wlog') render();
+    wlFillMissingNumbers();
   }, e => { console.warn('worklogs:', e.code); WL_ERR = e.code || 'error'; if (S && tab==='wlog') render(); });
   WL_SITES.get().then(qs => { WLSITES = qs.docs.map(d=>d.data()); }).catch(()=>{});
 }
 let WLSITES = [];
+/* אין יומן בלי מספר: יומן שנשמר בלי קליטה (המספר לא התקבל) מקבל את המספר הבא ברגע שיש חיבור */
+let wlNumbering = false;
+async function wlFillMissingNumbers(){
+  if (wlNumbering || !authUser || !navigator.onLine) return;
+  const missing = WLOGS.filter(l => l.number == null && (wlAdmin() || l.createdBy === authUser.uid))
+    .sort((a,b)=>(a.date+(a.createdAt||'')).localeCompare(b.date+(b.createdAt||'')));
+  if (!missing.length) return;
+  wlNumbering = true;
+  try {
+    for (const l of missing){
+      const n = await wlNextNumber();
+      if (n == null) break;
+      await WL_COL.doc(l.id).update({ number: n });
+    }
+  } catch(e){ console.warn('worklog numbering:', e && e.code); }
+  wlNumbering = false;
+}
+window.addEventListener('online', () => setTimeout(wlFillMissingNumbers, 1500));
 function stopWlogSync(){ if (unsubWL){ unsubWL(); unsubWL = null; } WLOGS = []; }
 
 const wlHours = (a,b) => { if(!a||!b) return 0; const [h1,m1]=a.split(':').map(Number), [h2,m2]=b.split(':').map(Number);
@@ -3783,7 +3802,13 @@ async function wlNextNumber(){
   const ref = WL_META.doc('counter');
   try {
     return await Promise.race([
-      db.runTransaction(async tx => { const s = await tx.get(ref); const n = (s.exists ? s.data().last : WL_FIRST_NUMBER-1) + 1; tx.set(ref,{last:n}); return n; }),
+      db.runTransaction(async tx => {
+        const s = await tx.get(ref);
+        // ממשיכים תמיד מהמספר האחרון שקיים — גם לפי המונה וגם לפי היומנים שכבר נשמרו
+        const known = WLOGS.reduce((m,l)=>typeof l.number==='number' && l.number>m ? l.number : m, 0);
+        const n = Math.max(s.exists ? (s.data().last||0) : WL_FIRST_NUMBER-1, known) + 1;
+        tx.set(ref,{last:n}); return n;
+      }),
       new Promise(r => setTimeout(()=>r(null), 7000))
     ]);
   } catch(e){ return null; }
