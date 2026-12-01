@@ -361,6 +361,8 @@ const URGENCIES = ["דחוף","גבוה","רגיל","נמוך"];
 const URGENCY_COLORS = {"דחוף":"#C4625C","גבוה":"#D0975A","רגיל":"#6C8FB3","נמוך":"#8A8F9C"};
 const DISCIPLINES = ["גילוי אש","תקשורת","מצלמות","בקרת כניסה","אינטרקום","פריצה","כריזה","כללי"];
 const CALL_STATUSES = ["חדשה","שובצה","בטיפול","המשך טיפול","נסגרה"];
+// קריאה "שלי": אני הטכנאי האחראי או חלק מהצוות ששובץ מהמשרד (crew)
+const callOf = (c, who) => !!c && (c.technician === who || (Array.isArray(c.crew) && c.crew.includes(who)));
 const CALL_STATUS_COLORS = {"חדשה":"#C4625C","שובצה":"#D0975A","בטיפול":"#6C8FB3","המשך טיפול":"#8873AD","נסגרה":"#5C9A7A"};
 
 const SEED = {
@@ -1085,7 +1087,7 @@ function callReportRows(ignoreUrg){
     if (crStatus === 'closed' && c.status !== 'נסגרה') return false;
     if (!ignoreUrg && crUrg && c.urgency !== crUrg) return false;
     if (crClient && callClientBranch(c).client !== crClient) return false;
-    if (crTech === '__mine' && c.technician !== USER) return false;
+    if (crTech === '__mine' && !callOf(c, USER)) return false;
     if (crTech === '__none' && c.technician) return false;
     if (crTech && crTech !== '__mine' && crTech !== '__none' && c.technician !== crTech) return false;
     return true;
@@ -1569,7 +1571,7 @@ function myDayCard(){
   if (!USER || READONLY) return '';
   const rows = [
     ...S.tasks.filter(t => t.assignee === USER && !['בוצע','אושר'].includes(t.status)).map(t => ({ label: projName(t.projectId) + ' — ' + t.title, urg: t.urgency, cont: t.status === 'המשך טיפול' ? t.contDate : '', due: t.due, kind: 'tasks' })),
-    ...S.calls.filter(c => c.technician === USER && c.status !== 'נסגרה').map(c => ({ label: c.customer + ' — ' + c.desc, urg: c.urgency, cont: c.status === 'המשך טיפול' ? c.contDate : '', due: '', kind: 'calls' }))
+    ...S.calls.filter(c => callOf(c, USER) && c.status !== 'נסגרה').map(c => ({ label: c.customer + ' — ' + c.desc, urg: c.urgency, cont: c.status === 'המשך טיפול' ? c.contDate : '', due: '', kind: 'calls' }))
   ];
   if (!rows.length) return '';
   rows.sort((a,b) => URGENCIES.indexOf(a.urg) - URGENCIES.indexOf(b.urg));
@@ -1840,7 +1842,8 @@ function renderCalls(){
         </div>
         <div class="task-meta" onclick="openCallForm('${c.id}')">
           <span>🛠️ ${esc(c.desc)}</span>
-          ${c.technician?`<span>👷 ${esc(c.technician)}</span>`:''}
+          ${c.technician?`<span>👷 ${esc(c.technician)}${(Array.isArray(c.crew)&&c.crew.length)?' + '+esc(c.crew.join(', ')):''}</span>`:''}
+          ${c.schedDate?`<span style="font-weight:800;color:#3A5E86">🗓️ מתוכנן: ${fmtDate(c.schedDate)}${(c.status!=='נסגרה'&&c.schedDate<today())?' ⚠️':''}</span>`:''}
           <span>⚡ ${esc(c.urgency)}</span>
           <span>📅 ${fmtDate(c.created)}${c.createdTime?` · ${esc(c.createdTime)}`:''}</span>
           ${slaBadge(c)}
@@ -1901,6 +1904,9 @@ function openCallForm(id){
       <div><label>דחיפות</label>
         <select id="cf_urg">${URGENCIES.map(u=>`<option${f.urgency===u?' selected':''}>${u}</option>`).join('')}</select></div>
     </div>
+    <label>תאריך מתוכנן לביצוע</label>
+    <input type="date" id="cf_sched" value="${esc(f.schedDate||'')}">
+    ${(Array.isArray(f.crew)&&f.crew.length)?`<div class="settings-sub" style="margin-top:6px">👥 עובדים נוספים ששובצו מהמשרד: ${esc(f.crew.join(', '))}</div>`:''}
     <label>סטטוס</label>
     <select id="cf_status">${CALL_STATUSES.map(s=>`<option${f.status===s?' selected':''}>${s}</option>`).join('')}</select>
     <label>הערות</label>
@@ -1941,6 +1947,7 @@ async function saveCall(id){
   c.technician = document.getElementById('cf_tech').value;
   c.urgency = document.getElementById('cf_urg').value;
   c.status = document.getElementById('cf_status').value;
+  c.schedDate = (document.getElementById('cf_sched')||{value:''}).value || '';
   c.notes = document.getElementById('cf_notes').value.trim();
   const prevUpsC = c.upsell || '';
   c.upsell = (document.getElementById('tf_upsell')||{value:''}).value.trim();
@@ -2003,7 +2010,7 @@ function buildProjReport(projId){
 }
 function buildPersonReport(person){
   const items = S.tasks.filter(t=>t.assignee===person && !['בוצע','אושר'].includes(t.status));
-  const callItems = S.calls.filter(c=>c.technician===person && c.status!=='נסגרה');
+  const callItems = S.calls.filter(c=>callOf(c, person) && c.status!=='נסגרה');
   let msg = `*תוכנית עבודה — ${person}*\n📅 ${fmtDate(today())}\n`;
   if (items.length===0 && callItems.length===0) msg += '\nאין משימות פתוחות ✅';
   items.forEach(t=>{
