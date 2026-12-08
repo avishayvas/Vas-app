@@ -688,6 +688,11 @@ function workdays(from, to, person){
         else missingStart = true;
       });
       const ins = ev.filter(e=>e.type==='in'), outs = ev.filter(e=>e.type==='out');
+      // לא לחץ "סיום יום" אבל סיים עבודה באתר אחרי ההתחלה — סיום העבודה באתר נחשב סוף היום (כמו בבדיקת ההתרעות)
+      if (open){
+        const siteOut = day.site.filter(e => e.type === 'out' && (e.t||'') >= (open.t||'')).sort(byT).pop();
+        if (siteOut){ mins += Math.max(0, toMins(siteOut.t) - toMins(open.t)); open = null; outs.push(siteOut); }
+      }
       return { who:day.who, d:day.d, start:ins[0]||null, end: open ? null : (outs[outs.length-1]||null), mins, open: !!open, missingEnd, missingStart, breaks: Math.max(0, ins.length-1), fromSites:false };
     }
     // אין סימון יום עבודה - לפי הלחיצה הראשונה והאחרונה באתרים
@@ -2907,32 +2912,40 @@ function clearSign(){
   signDirty = false;
 }
 async function applyReport(kind, id, nextStatus, skip){
-  const arr = kind === 'task' ? S.tasks : S.calls;
-  const x = arr.find(i=>i.id===id); if (!x) return;
+  const find0 = () => (kind === 'task' ? S.tasks : S.calls).find(i=>i.id===id);
+  const x0 = find0(); if (!x0) return;
+  // קודם אוספים הכול (טקסט, חתימה, מיקום) — ורק אחרי כל ההמתנות מאתרים את הפריט מחדש ב-S,
+  // כי בזמן ההמתנה ייתכן שהגיע עדכון מהשרת שהחליף את S, ושינוי על האובייקט הישן היה הולך לאיבוד
+  const pre = {};
   if (!skip){
-    x.report = (document.getElementById('rp_text')||{value:''}).value.trim();
-    x.qty = (document.getElementById('rp_qty')||{value:''}).value.trim();
+    pre.report = (document.getElementById('rp_text')||{value:''}).value.trim();
+    pre.qty = (document.getElementById('rp_qty')||{value:''}).value.trim();
     const cv = document.getElementById('rp_sign');
     if (cv && cv.getContext && signDirty){
       try {
         const sid = 'sg_' + uid();
         await savePhotoDoc(sid, cv.toDataURL('image/png'));
-        x.signId = sid;
-        x.signName = (document.getElementById('rp_signname')||{value:''}).value.trim();
-        pushLog('החתים לקוח' + (x.signName ? ' (' + x.signName + ')' : '') + ': ' + (kind==='task'?x.title:x.customer));
+        pre.signId = sid;
+        pre.signName = (document.getElementById('rp_signname')||{value:''}).value.trim();
+        pushLog('החתים לקוח' + (pre.signName ? ' (' + pre.signName + ')' : '') + ': ' + (kind==='task'?x0.title:x0.customer));
       } catch(e){ toastMsg('שגיאה בשמירת החתימה'); }
     }
   }
+  const cdEl = document.getElementById('rp_cont');
+  const contVal = cdEl ? cdEl.value : '';
   const closing = (kind==='task' && nextStatus==='בוצע') || (kind==='call' && nextStatus==='נסגרה');
-  const lastMine = (x.presence||[]).slice().reverse().find(p=>p.by===USER);
-  if (closing && lastMine && lastMine.type==='in'){
+  const lastMine0 = (x0.presence||[]).slice().reverse().find(p=>p.by===USER);
+  let autoOut = null;
+  if (closing && lastMine0 && lastMine0.type==='in'){
     const pos = await getPos();
-    x.presence.push(Object.assign({ by: USER, type:'out', d: today(), t: nowTime(), auto:true, noGps: !pos }, pos || {}));
+    autoOut = Object.assign({ by: USER, type:'out', d: today(), t: nowTime(), auto:true, noGps: !pos }, pos || {});
   }
+  const x = find0(); if (!x) return;
+  Object.assign(x, pre);
+  if (autoOut){ x.presence = x.presence || []; const lm = x.presence.slice().reverse().find(p=>p.by===USER); if (lm && lm.type==='in') x.presence.push(autoOut); }
   x.status = nextStatus;
   x.nudge = null;
-  const cdEl = document.getElementById('rp_cont');
-  x.contDate = (nextStatus === 'המשך טיפול' && cdEl) ? cdEl.value : '';
+  x.contDate = (nextStatus === 'המשך טיפול' && cdEl) ? contVal : '';
   x.updatedBy = USER; x.updatedAt = today();
   if (kind === 'task'){
     if (x.status === 'אושר' || x.status === 'בוצע'){ if (x.status === 'אושר' || !x.closedBy){ x.closedBy = USER; x.closedAt = today(); x.closedTime = nowTime(); } } else { x.closedBy = ''; x.closedAt = ''; x.closedTime = ''; }
@@ -3352,6 +3365,8 @@ function drawBillArchive(){
 function unBill(kind, id){
   const x = _find(kind, id); if (!x) return;
   if (!confirm('להחזיר את העבודה לרשימת הממתינות לחיוב?')) return;
+  // מסמן שזו החזרה מכוונת של החיוב הזה — כדי שמרכז המשימות לא ישחזר אותו
+  x.billUndo = x.billing ? `${x.billing.state||''}|${x.billing.inv||''}|${x.billing.d||''}` : '';
   x.billing = null;
   pushLog('↩ החזיר לממתינים לחיוב: ' + (kind==='task'?x.title:x.customer));
   persist(); render(); drawBillArchive(); toastMsg('הוחזר לממתינים לחיוב');
