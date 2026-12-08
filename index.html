@@ -284,7 +284,7 @@ body { background:#F3F4F6; color:#111827; font-size:15px; }
 .wk-range { min-width:130px; text-align:center; font-weight:600; font-size:15px; }
 .wk-today { display:block; margin:10px auto 0; border:0; background:none; color:#1E4E79; font-family:inherit; font-size:13px; text-decoration:underline; cursor:pointer; }
 .wk-note { margin-top:8px; font-size:12.5px; color:#6B7280; text-align:center; }
-.wk-day { margin-bottom:14px; }
+.wk-day { margin-bottom:14px; scroll-margin-top:90px; }
 .wk-day.past { opacity:.65; }
 .wk-dayhead { display:flex; align-items:baseline; gap:8px; padding:0 4px 6px; font-size:14px; color:#374151; }
 .wk-dayhead span { color:#6B7280; font-size:13px; }
@@ -1242,6 +1242,11 @@ function wkShowJob(d, id){
     row('צוות', crew.join(', ')) + row('סטטוס', st[0]) +
     `<div class="form-actions"><button class="btn-secondary" onclick="closeModal()">סגירה</button></div>`);
 }
+/* לחיצה על יום בתצוגת חודש: בוחרים אותו וגוללים לרשימת השיבוצים שלו (שנמצאת מתחת ללוח) */
+function wkPickDay(d){
+  wkSel = d; render();
+  setTimeout(() => { const el = document.getElementById('wkDayPanel'); if (el) el.scrollIntoView({ behavior:'smooth', block:'start' }); }, 30);
+}
 function renderWeek(){
   startSchedView();
   if (!SCHED) return `<div class="card empty">טוען את הלו"ז…</div>`;
@@ -1272,14 +1277,14 @@ function renderWeek(){
     for (let i = 0; i < wkDow(first); i++) cells.push('<div class="mo-cell blank"></div>');
     for (let i = 0; i < nDays; i++){
       const d = addDays(first, i), n = wkGroup(d, wkJobsOn(d, mine, onlyMine)).length;
-      cells.push(`<div class="mo-cell${d === t ? ' today' : ''}${d === wkSel ? ' sel' : ''}${wkDow(d) === 6 ? ' sat' : ''}" onclick="wkSel='${d}';render()">
+      cells.push(`<div class="mo-cell${d === t ? ' today' : ''}${d === wkSel ? ' sel' : ''}${wkDow(d) === 6 ? ' sat' : ''}" onclick="wkPickDay('${d}')">
         <span>${i + 1}</span>${n ? `<i>${n}</i>` : ''}</div>`);
     }
     const groups = wkGroup(wkSel, wkJobsOn(wkSel, mine, onlyMine));
     body = `<div class="card mo">
         <div class="mo-grid">${['א','ב','ג','ד','ה','ו','ש'].map(x => `<div class="mo-h">${x}</div>`).join('')}${cells.join('')}</div>
       </div>
-      <div class="wk-day${wkSel === t ? ' today' : ''}">
+      <div class="wk-day${wkSel === t ? ' today' : ''}" id="wkDayPanel">
         <div class="wk-dayhead"><b>${WK_DAYS[wkDow(wkSel)]}</b><span>${wkFmt(wkSel)}</span></div>
         ${groups.length ? groups.map(g => wkCardHtml(wkSel, g)).join('') : `<div class="wk-empty">${onlyMine ? 'אין שיבוץ ביום הזה' : 'אין שיבוצים ביום הזה'}</div>`}
       </div>`;
