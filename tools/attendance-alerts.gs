@@ -48,7 +48,10 @@ function run(kind, dry){
   const prev = prevWorkDay(day);
 
   team.forEach(m => {
-    const ofDay = d => all.filter(c => c.by === m.name && c.d === d).sort((a,b) => String(a.t).localeCompare(String(b.t)));
+    // רשומות היעדרות (חופשה / מחלה / מילואים) אינן החתמה — הן פוטרות את היום
+    const absent = d => all.some(c => c.kind === 'absence' && c.by === m.name && c.d === d);
+    const ofDay = d => all.filter(c => c.by === m.name && c.d === d && c.kind !== 'absence' && c.t).sort((a,b) => String(a.t).localeCompare(String(b.t)));
+    if (absent(day) && kind === 'out') return;
     const todays = ofDay(day), last = todays[todays.length - 1];
     if (kind === 'out'){
       // תזכורת בלבד — לא נספרת
@@ -61,9 +64,9 @@ function run(kind, dry){
       return;
     }
     const misses = [];
-    if (!(alerts.exempt[day] || {})[m.name] && !todays.some(c => c.type === 'in')) misses.push({ d: day, type: 'in' });
+    if (!(alerts.exempt[day] || {})[m.name] && !absent(day) && !todays.some(c => c.type === 'in')) misses.push({ d: day, type: 'in' });
     const p = ofDay(prev), pl = p[p.length - 1];
-    if (prev && !(alerts.exempt[prev] || {})[m.name] && pl && pl.type === 'in') misses.push({ d: prev, type: 'out' });
+    if (prev && !(alerts.exempt[prev] || {})[m.name] && !absent(prev) && pl && pl.type === 'in') misses.push({ d: prev, type: 'out' });
     misses.forEach(x => {
       const key = x.d + '|' + x.type + '|' + m.name;
       if (alerts.sent[key]) return;

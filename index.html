@@ -500,7 +500,7 @@ const today = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.ge
 const fmtDate = d => { if(!d) return ''; const [y,m,day]=d.split('-'); return `${day}/${m}/${y}`; };
 const isOverdue = t => t.due && t.due < today() && t.status!=='בוצע' && t.status!=='אושר';
 // תוכן שמוצג על המסך: בלי אימוג'ים ובלי מקף ארוך (גם בנתונים ישנים, למשל קריאות שנפתחו מהטופס)
-const cleanTxt = s => String(s||'').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{2B55}\u{23E9}-\u{23FA}\u{FE0F}\u{200D}]\s?/gu,'').replace(/ — /g,' - ');
+const cleanTxt = s => String(s||'').replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]\s?/gu, m => '▫▶↗©'.includes(m.trim()) ? m : '').replace(/ — /g,' - ');
 const esc = s => cleanTxt(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const projName = id => { const p=(S.projects||[]).find(x=>x.id===id); return p?p.name:'—'; };
 
@@ -1173,13 +1173,16 @@ function startSchedView(){
   }, e => { console.warn('schedule:', e.code); SCHED = { err: e.code || 'error', jobs:{}, workers:[] }; if (S && tab==='week') render(); });
 }
 function wkKey(n){ return String(n||'').replace(/["'׳״.]/g,'').trim().split(/\s+/)[0] || ''; }
-function wkMyWorkerIds(){
-  const ws = (SCHED && SCHED.workers) || [];
-  if (!USER) return [];
-  const exact = ws.filter(w => w.name === USER);
-  if (exact.length) return exact.map(w => w.id);
-  return ws.filter(w => wkKey(w.name) && wkKey(w.name) === wkKey(USER)).map(w => w.id);
+/* התאמת שם עובד לשורה שלו בלו"ז — הגדרה אחת לכל המקומות: שם מלא זהה, או שם פרטי רק אם הוא יחיד בלו"ז */
+function schedWorkerFor(name, ws){
+  ws = ws || (SCHED && SCHED.workers) || [];
+  if (!name) return null;
+  const exact = ws.find(w => w.name === name); if (exact) return exact;
+  const k = wkKey(name); if (!k) return null;
+  const byFirst = ws.filter(w => wkKey(w.name) === k);
+  return byFirst.length === 1 ? byFirst[0] : null;
 }
+function wkMyWorkerIds(){ const w = schedWorkerFor(USER); return w ? [w.id] : []; }
 function wkDow(d){ return new Date(d + 'T12:00:00').getDay(); }
 function wkFmt(d){ const x = new Date(d + 'T12:00:00'); return x.getDate() + '.' + (x.getMonth() + 1); }
 const WK_DAYS = ['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
@@ -1191,13 +1194,13 @@ function wkInfo(j){
     const c = (S.calls || []).find(x => x.id === id);
     const cb = c ? callClientBranch(c) : null;
     return { kind:'קריאת שירות', head: c ? [cb.client, cb.branch].filter(Boolean).join(' - ') : (j.site || ''), what: c ? callFault(c) : (j.notes || ''),
-      status: c ? c.status : (j.callStatus || ''), open: c ? `openCallForm('${c.id}')` : '' };
+      status: c ? c.status : (j.callStatus || ''), open: (c && USER && !READONLY) ? `openCallForm('${c.id}')` : '' };
   }
   if (kind === 'task'){
     const t = (S.tasks || []).find(x => x.id === id);
     const p = t ? (S.projects || []).find(x => x.id === t.projectId) : null;
     return { kind:'פרויקט', head: p ? p.name : (j.site || ''), what: t ? [t.title, t.location].filter(Boolean).join(' · ') : (j.notes || ''),
-      status: t ? t.status : (j.callStatus || ''), open: t ? `openTaskForm('${t.id}')` : '' };
+      status: t ? t.status : (j.callStatus || ''), open: (t && USER && !READONLY) ? `openTaskForm('${t.id}')` : '' };
   }
   if (!kind && /מילואים|חופש|מחלה|היעדר/.test((j.site||'') + ' ' + (j.type||''))) return { kind:'היעדרות', head: j.site || j.type || '', what: j.notes || '', status: ' ', open: '' };
   if (kind === 'hub') return { kind:'משימת משרד', head: j.site || '', what: j.notes || '', status: j.callStatus || '', open: '' };
@@ -1258,7 +1261,7 @@ function renderWeek(){
   const seg = (on, label, js) => `<button class="seg-btn${on ? ' on' : ''}" onclick="${js}">${label}</button>`;
   let head, body;
   if (wkMode === 'week'){
-    const sun = addDays(t, -wkDow(t) + wkOffset * 7);
+    const sun = addDays(t, -wkDow(t) + (wkDow(t) === 6 ? 7 : 0) + wkOffset * 7);   // בשבת מציגים את השבוע הבא
     const days = [0,1,2,3,4,5].map(i => addDays(sun, i));
     head = `${wkFmt(days[0])} – ${wkFmt(days[5])}`;
     body = days.map(d => {
@@ -1316,8 +1319,7 @@ function isAbsence(c){ return c && c.kind === 'absence'; }
 function absenceOn(name, d, list){
   if ((list || allCheckins()).some(c => isAbsence(c) && c.by === name && c.d === d)) return true;
   if (!SCHED || !SCHED.jobs) return false;
-  const ws = SCHED.workers || [];
-  const ids = ws.filter(w => w.name === name || (wkKey(w.name) && wkKey(w.name) === wkKey(name) && ws.filter(x => wkKey(x.name) === wkKey(name)).length === 1)).map(w => w.id);
+  const w0 = schedWorkerFor(name); const ids = w0 ? [w0.id] : [];
   return ((SCHED.jobs[d]) || []).some(j => j && j.status !== 'cancel' && ids.includes(j.workerId) && ABS_RX.test((j.site||'') + ' ' + (j.type||'')));
 }
 function myAbsences(){
@@ -1335,7 +1337,7 @@ function openAbsenceForm(){
     <label>סוג</label>
     <select id="ab_type">${ABS_TYPES.map(x => `<option>${x}</option>`).join('')}</select>
     <div class="form-2col">
-      <div><label>מתאריך</label><input type="date" id="ab_from" value="${t}"></div>
+      <div><label>מתאריך</label><input type="date" id="ab_from" value="${t}"${isHoursAdmin() ? '' : ` min="${t}"`}></div>
       <div><label>עד תאריך</label><input type="date" id="ab_to" value="${t}"></div>
     </div>
     <label>הערה (לא חובה)</label>
@@ -1354,6 +1356,7 @@ async function saveAbsence(){
   const from = (document.getElementById('ab_from')||{}).value, to = (document.getElementById('ab_to')||{}).value || from;
   const note = ((document.getElementById('ab_note')||{}).value || '').trim();
   if (!from || to < from){ toastMsg('טווח תאריכים לא תקין'); return; }
+  if (from < today() && !isHoursAdmin()){ toastMsg('אפשר לסמן היעדרות מהיום והלאה. לימים שעברו - פנו למשרד'); return; }
   const days = []; for (let d = from; d <= to && days.length < 60; d = addDays(d, 1)) if (isWorkDay(d)) days.push(d);
   if (!days.length){ toastMsg('אין ימי עבודה בטווח שנבחר'); return; }
   const taken = days.filter(d => allCheckins().some(c => c.by === USER && c.d === d && c.type === 'in' && !isAbsence(c)));
@@ -1366,9 +1369,9 @@ async function saveAbsence(){
     CHECKINS.push(...recs);
   } catch(e){ console.error(e); toastMsg('השמירה נכשלה - בדקו חיבור'); return; }
   pushLog('סימן ' + absType + ': ' + fmtDate(days[0]) + (days.length > 1 ? ' עד ' + fmtDate(days[days.length-1]) : ''));
-  await absToSchedule(recs, absType, note);
+  const sr = await absToSchedule(recs, absType, note);
   render();
-  toastMsg(absType + ' נרשמה ל-' + days.length + ' ימים');
+  toastMsg(absType + ' נרשמה ל-' + days.length + ' ימים' + (sr === 'noworker' ? ' · השם שלך לא נמצא בלו"ז, עדכנו את המשרד' : sr === 'error' ? ' · לא נכנסה ללו"ז, עדכנו את המשרד' : ''));
 }
 async function cancelAbsence(grp){
   const recs = allCheckins().filter(c => isAbsence(c) && c.grp === grp && c.by === USER && c.d >= today());
@@ -1382,13 +1385,14 @@ async function cancelAbsence(grp){
 }
 /* כתיבה ללו"ז השבועי (vas/schedule) בטרנזקציה — רק השורות של ההיעדרות, בלי לגעת בשאר */
 async function absToSchedule(recs, absType, note, remove){
+  let result = 'ok';
   try {
     const ref = db.collection('vas').doc('schedule');
     await db.runTransaction(async tx => {
       const snap = await tx.get(ref); if (!snap.exists) return;
       const d0 = snap.data() || {}, jobs = JSON.parse(JSON.stringify(d0.jobs || {})), ws = d0.workers || [];
-      const w = ws.find(x => x.name === USER) || (ws.filter(x => wkKey(x.name) === wkKey(USER)).length === 1 ? ws.find(x => wkKey(x.name) === wkKey(USER)) : null);
-      if (!w) return;
+      const w = schedWorkerFor(USER, ws);
+      if (!w){ result = 'noworker'; return; }
       recs.forEach(r => {
         const id = 'abs_' + r.id;
         jobs[r.d] = (jobs[r.d] || []).filter(j => j.id !== id);
@@ -1397,7 +1401,8 @@ async function absToSchedule(recs, absType, note, remove){
       });
       tx.set(ref, Object.assign({}, d0, { jobs, updatedAt: new Date().toISOString() }));
     });
-  } catch(e){ console.warn('absence → schedule', e); }
+  } catch(e){ console.warn('absence → schedule', e); result = 'error'; }
+  return result;
 }
 
 /* ==================== Render ==================== */
@@ -1420,7 +1425,7 @@ function callOpener(c){
   return cb;
 }
 function callFault(c){
-  const first = String(c.desc || '').split('\n')[0].replace(/\s+—\s+.*/, '').trim();
+  const first = String(c.desc || '').split('\n')[0].replace(/\s+[—–-]\s+.*/, '').trim();
   return first.length > 90 ? first.slice(0, 88) + '…' : first;
 }
 function callReportRows(ignoreUrg){
@@ -1554,7 +1559,7 @@ function parseReport(text){
     if (/^_.*_$/.test(l.trim())) return;
     const bold = l.trim().match(/^([^\w*]*)\*(.+)\*\s*$/);
     if (!out.title && bold){ out.title = bold[2]; return; }
-    if (!out.items.length && !section && !bold && !/^\s*(▫|•|-|||||▶|)/.test(l)){ out.sub.push(l.trim()); return; }
+    if (!out.items.length && !section && !bold && !/^\s*(▫|•|-|▶)/.test(l)){ out.sub.push(l.trim()); return; }
     if (bold && !/^\s/.test(l)){ section = (bold[1] + bold[2]).trim(); out.items.push({ type:'h', text: section }); return; }
     if (/^\s{2,}/.test(l) && out.items.length && out.items[out.items.length-1].type === 'i'){ out.items[out.items.length-1].more.push(l.trim()); return; }
     out.items.push({ type:'i', section, text: l.trim().replace(/^(▫|•|-)\s*/, ''), more: [] });
@@ -1597,7 +1602,7 @@ function xlsxReport(kind){
   const aoa = [[clean(r.title || REPORT_TITLES[kind])], [r.sub.map(clean).join(' · ')], [], ['קטגוריה','פריט','פרטים','הערות']];
   items.forEach(it => {
     const t = clean(it.text);
-    const m = t.match(/^(.+?)\s+[—–]\s+(.+)$/);
+    const m = t.match(/^(.+?)\s+[—–-]\s+(.+)$/);
     aoa.push([clean(it.section).replace(/^[^֐-׿A-Za-z0-9]+/,''), m ? m[1] : t, m ? m[2] : '', it.more.map(clean).join(' | ')]);
   });
   downloadXlsx(aoa, (REPORT_TITLES[kind]||'דוח').slice(0,28), 'vas-' + kind + '-' + today() + '.xlsx');
@@ -1788,7 +1793,7 @@ function renderHome(){
     return `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px">
       <div><div class="card-title" style="margin:0">יום עבודה ${helpBtn('checkin')}</div>
       <div class="settings-sub">${status}</div></div>
-      <div style="display:flex;gap:6px;flex-shrink:0;align-items:center">${(absToday && !mine.length) ? '' : btn}<button class="btn-tiny" onclick="openAbsenceForm()">היעדרות</button></div>
+      <div style="display:flex;gap:6px;flex-shrink:0;align-items:center">${btn}<button class="btn-tiny" onclick="openAbsenceForm()">היעדרות</button></div>
     </div>`;
   })() : '';
   const open = S.tasks.filter(t=>!['בוצע','אושר'].includes(t.status));
@@ -1937,7 +1942,7 @@ function myDayCard(){
     <div class="mini-task" onclick="goTab('${r.kind}')">
       <span class="dot" style="background:${URGENCY_COLORS[r.urg]||'#8A8F9C'}"></span>
       <div><div class="mini-task-title">${esc(r.label)}</div>
-      <div class="mini-task-sub">${r.cont?`חזרה: ${fmtDate(r.cont)}${r.cont<today()?' ':''}`:r.due?`יעד: ${fmtDate(r.due)}${r.due<today()?' באיחור':''}`:esc(r.urg)}</div></div>
+      <div class="mini-task-sub">${r.cont?`חזרה: ${fmtDate(r.cont)}${r.cont<today()?' · עבר המועד':''}`:r.due?`יעד: ${fmtDate(r.due)}${r.due<today()?' באיחור':''}`:esc(r.urg)}</div></div>
     </div>`).join('') + (rows.length>6?`<div class="settings-sub" style="text-align:center;margin-top:4px">ועוד ${rows.length-6}…</div>`:'') + `</div>`;
 }
 const kpi = (label,value,color,go,sub)=>`<div class="kpi" style="border-inline-start-color:${color};cursor:pointer" onclick="kpiGo('${go}')"><div class="kpi-value" style="color:${color}">${value}</div><div class="kpi-label">${label}</div>${sub?`<div class="kpi-sub" style="color:${color}">${sub}</div>`:''}</div>`;
@@ -2023,8 +2028,8 @@ function taskCard(t){
         ${t.location?`<span>${esc(t.location)}</span>`:''}
         <span>${esc(t.discipline)}</span>
         ${t.assignee?`<span>${esc(t.assignee)}</span>`:''}
-        ${t.due?`<span class="${isOverdue(t)?'overdue':''}">${fmtDate(t.due)}${isOverdue(t)?' ':''}</span>`:''}
-        ${(t.status==='המשך טיפול'&&t.contDate)?`<span style="color:#5B6B82;font-weight: 700">חזרה: ${fmtDate(t.contDate)}${t.contDate<today()?' ':''}</span>`:''}
+        ${t.due?`<span class="${isOverdue(t)?'overdue':''}">${fmtDate(t.due)}${isOverdue(t)?' · באיחור':''}</span>`:''}
+        ${(t.status==='המשך טיפול'&&t.contDate)?`<span style="color:#5B6B82;font-weight: 700">חזרה: ${fmtDate(t.contDate)}${t.contDate<today()?'<b style=\"color:#B42318\"> · עבר המועד</b>':''}</span>`:''}
         ${t.createdBy?`<span>${esc(t.createdBy)}</span>`:''}
         ${(t.updatedBy&&t.updatedBy!==t.createdBy)?`<span>${esc(t.updatedBy)}</span>`:''}
         ${t.closedBy?`<span>${esc(t.closedBy)}</span>`:''}
@@ -2201,11 +2206,11 @@ function renderCalls(){
         <div class="task-meta" onclick="openCallForm('${c.id}')">
           <span>${esc(c.desc)}</span>
           ${c.technician?`<span>${esc(c.technician)}${(Array.isArray(c.crew)&&c.crew.length)?' + '+esc(c.crew.join(', ')):''}</span>`:''}
-          ${c.schedDate?`<span style="font-weight: 700;color:#1E4E79">מתוכנן: ${fmtDate(c.schedDate)}${(c.status!=='נסגרה'&&c.schedDate<today())?' ':''}</span>`:''}
+          ${c.schedDate?`<span style="font-weight: 700;color:#1E4E79">מתוכנן: ${fmtDate(c.schedDate)}${(c.status!=='נסגרה'&&c.schedDate<today())?'<b style="color:#B42318"> · עבר המועד</b>':''}</span>`:''}
           <span>${esc(c.urgency)}</span>
           <span>${fmtDate(c.created)}${c.createdTime?` · ${esc(c.createdTime)}`:''}</span>
           ${slaBadge(c)}
-          ${(c.status==='המשך טיפול'&&c.contDate)?`<span style="color:#5B6B82;font-weight: 700">חזרה: ${fmtDate(c.contDate)}${c.contDate<today()?' ':''}</span>`:''}
+          ${(c.status==='המשך טיפול'&&c.contDate)?`<span style="color:#5B6B82;font-weight: 700">חזרה: ${fmtDate(c.contDate)}${c.contDate<today()?'<b style="color:#B42318"> · עבר המועד</b>':''}</span>`:''}
           ${c.createdBy?`<span>${esc(c.createdBy)}</span>`:''}
           ${c.closedBy?`<span>${esc(c.closedBy)}</span>`:''}
         </div>
@@ -2357,7 +2362,7 @@ function buildProjReport(projId){
     Object.entries(byLoc).forEach(([loc,arr])=>{
       msg += `\n*${loc}*\n`;
       arr.forEach(t=>{
-        const flag = t.urgency==='דחוף'?'':t.urgency==='גבוה'?'':'';
+        const flag = t.urgency==='דחוף'?'▫ [דחוף]':t.urgency==='גבוה'?'▫ [גבוה]':'▫';
         msg += `${flag} ${t.title} - ${t.status}${t.assignee?` (${t.assignee})`:''}${t.doneQty?` | בוצע: ${t.doneQty}`:''}\n`;
       });
     });
@@ -2372,7 +2377,7 @@ function buildPersonReport(person){
   let msg = `*תוכנית עבודה - ${person}*\n${fmtDate(today())}\n`;
   if (items.length===0 && callItems.length===0) msg += '\nאין משימות פתוחות ';
   items.forEach(t=>{
-    const flag = t.urgency==='דחוף'?'':t.urgency==='גבוה'?'':'';
+    const flag = t.urgency==='דחוף'?'▫ [דחוף]':t.urgency==='גבוה'?'▫ [גבוה]':'▫';
     msg += `\n${flag} *${projName(t.projectId)}* - ${t.title}`;
     if (t.location) msg += ` (${t.location})`;
     if (t.due) msg += ` · יעד ${fmtDate(t.due)}`;
@@ -2386,11 +2391,11 @@ const TOPIC_SHORT = { 'מצלמות אבטחה':'מצלמות', 'אזעקה / פ
 function shortText(t, max){ t = String(t||'').replace(/\s+/g,' ').trim(); return t.length > max ? t.slice(0, max-1).trim() + '…' : t; }
 function callShort(c){
   if (c.topic) return (TOPIC_SHORT[c.topic] || c.topic) + (c.action ? ' · ' + c.action : '');
-  const first = String(c.desc||'').split('\n')[0].split(/\s+—\s+/)[0];
+  const first = String(c.desc||'').split('\n')[0].split(/\s+[—–-]\s+/)[0];
   const parts = first.split(/\s+·\s+/).filter(x => !/^כמות/.test(x)).slice(0, 2).map(x => TOPIC_SHORT[x] || x);
   return shortText(parts.join(' · '), 48);
 }
-const urgFlag = u => u === 'דחוף' ? '' : u === 'גבוה' ? '' : '▫';
+const urgFlag = u => u === 'דחוף' ? '▫ [דחוף]' : u === 'גבוה' ? '▫ [גבוה]' : '▫';
 function buildDailyReport(d){
   const dispD = fmtDate(d);
   const doneT = S.tasks.filter(t => (t.closedAt === d) || (t.updatedAt === d && (t.status === 'בוצע' || t.status === 'אושר')));
@@ -2440,7 +2445,7 @@ function buildDailyReport(d){
   Object.entries(byProj).forEach(([proj, arr]) => {
     msg += `*${proj}:*\n`;
     arr.forEach(t => {
-      const flag = t.urgency === 'דחוף' ? '' : t.urgency === 'גבוה' ? '' : '▫';
+      const flag = t.urgency === 'דחוף' ? '▫ [דחוף]' : t.urgency === 'גבוה' ? '▫ [גבוה]' : '▫';
       msg += `${flag} ${shortText(t.title, 48)} (${t.status}${t.assignee ? ' · ' + t.assignee : ''})${isOverdue(t) ? ' באיחור' : ''}\n`;
     });
   });
@@ -2450,11 +2455,13 @@ function buildDailyReport(d){
     openC.slice().sort((a,b)=>(UO[a.urgency]??9)-(UO[b.urgency]??9)).forEach(c => { msg += `${urgFlag(c.urgency)} ${c.customer} - ${callShort(c)} (${c.status}${c.technician ? ' · ' + c.technician : ''})\n`; });
   }
 
-  const att = allCheckins().filter(c=>c.d===d && (isHoursAdmin() || c.by===USER));
+  const att = allCheckins().filter(c=>c.d===d && c.t && !isAbsence(c) && (isHoursAdmin() || c.by===USER));
+  const absD = allCheckins().filter(c=>c.d===d && isAbsence(c) && (isHoursAdmin() || c.by===USER));
+  if (absD.length) msg += `\n*היעדרויות:* ${absD.map(c => c.by + ' (' + (c.absType||'היעדרות') + ')').join(', ')}\n`;
   if (att.length){
     msg += `\n*יום עבודה:*\n`;
     att.forEach(c => {
-      msg += `${c.type==='in'?'▶':''} ${c.by} - ${c.type==='in'?'התחלה':'סיום'} ${c.t}${c.site?' · '+c.site:''}`;
+      msg += `${c.type==='in'?'▶':'■'} ${c.by} - ${c.type==='in'?'התחלה':'סיום'} ${c.t}${c.site?' · '+c.site:''}`;
       if (c.lat) msg += `\nמפה: https://maps.google.com/?q=${c.lat},${c.lng}`;
       if (c.noGps) msg += ' ללא GPS';
       msg += `\n`;
@@ -3110,7 +3117,7 @@ function slaBadge(c){
   if (age == null) return '';
   const limit = (SLA_HOURS[c.urgency] || 24) * 60;
   const over = age > limit;
-  return `<span style="color:${over ? '#B42318' : '#6B7080'};font-weight:${over ? '800' : '600'}">פתוחה ${fmtAge(age)}${over ? ' ' : ''}</span>`;
+  return `<span style="color:${over ? '#B42318' : '#6B7080'};font-weight:${over ? '800' : '600'}">פתוחה ${fmtAge(age)}${over ? ' · חריגה' : ''}</span>`;
 }
 function finishBlock(kind, x){
   if (READONLY || !USER) return '';
@@ -3153,13 +3160,15 @@ async function markPresence(kind, id){
   x.presence = x.presence || [];
   const rec = Object.assign({ by: USER, type, d: today(), t: nowTime(), noGps: !pos }, pos || {});
   x.presence.push(rec);
-  // הגיע לאתר בלי שהתחיל יום עבודה - מתחילים אוטומטית מאותה נקודה
-  if (type === 'in' && !allCheckins().some(c=>c.by===USER && c.d===today() && !isAbsence(c))){
-    await saveCheckin(Object.assign({ id: uid(), kind:'day', type:'in', by:USER, d:today(), t:rec.t, site:'', auto:true, noGps: !pos }, pos || {}));
-    pushLog('▶ יום עבודה התחיל אוטומטית בהגעה לאתר');
-  }
+  const autoStart = type === 'in' && !allCheckins().some(c=>c.by===USER && c.d===today() && !isAbsence(c));
   pushLog((type==='in'?'הגעה לאתר':'סיום באתר') + ': ' + (kind==='task'?x.title:x.customer) + (pos ? '' : ' (ללא מיקום)'));
-  await persist(); render();
+  // שומרים קודם את ההגעה (בלי המתנה באמצע), ורק אחר כך את התחלת היום האוטומטית — כדי שעדכון מהשרת לא ימחק את ההגעה
+  await persist();
+  if (autoStart){
+    await saveCheckin(Object.assign({ id: uid(), kind:'day', type:'in', by:USER, d:today(), t:rec.t, site:'', auto:true, noGps: !pos }, pos || {}));
+    pushLog('▶ יום עבודה התחיל אוטומטית בהגעה לאתר'); persist();
+  }
+  render();
   if (type === 'in') toastMsg('ההגעה נרשמה ');
   else { const d = presenceDur(x.presence, USER); toastMsg('הסיום נרשם ' + (d ? ' · ' + fmtDur(d) + ' שעות באתר' : '')); }
 }
@@ -3382,14 +3391,14 @@ function sendClientUpdate(id){
   msg += '━━━━━━━━━━━━━━\n';
   msg += 'שלום' + (name ? ' ' + name : '') + ' \n';
   if (c.status === 'נסגרה'){
-    msg += 'הטיפול בקריאתך (' + c.desc.split(' - ')[0] + ') הסתיים בהצלחה ✓\n';
+    msg += 'הטיפול בקריאתך (' + c.desc.split(/\s+[—–-]\s+/)[0] + ') הסתיים בהצלחה ✓\n';
     if (c.report) msg += 'מה בוצע: ' + c.report + '\n';
     msg += 'תודה שבחרתם בנו! לכל צורך נוסף אנחנו כאן.';
   } else if (c.status === 'שובצה' || c.status === 'בטיפול'){
     msg += 'עדכון לגבי קריאתך: הנושא בטיפול' + (c.technician ? ' - הטכנאי ' + c.technician + ' שובץ' : '') + ', ונתאם איתך את מועד ההגעה.\n';
     msg += 'תודה על הסבלנות ';
   } else {
-    msg += 'קיבלנו את קריאתך בנושא: ' + c.desc.split(' - ')[0] + ' \n';
+    msg += 'קיבלנו את קריאתך בנושא: ' + c.desc.split(/\s+[—–-]\s+/)[0] + ' \n';
     msg += 'הפנייה נקלטה במערכת ואנחנו מטפלים בה. נעדכן אותך לקראת ההגעה.\n';
     msg += 'תודה, צוות VAS';
   }
@@ -3974,7 +3983,7 @@ function wlDayStatusCard(){
   const others = Object.keys(wrote).filter(n => !expected.some(m => m.name === n));
   const isToday = d === today();
   const row = (name, list, cls, note) => `<div class="wl-st ${cls}"${list&&list.length===1?` onclick="openWlogView('${list[0].id}')"`:''}>
-      <span class="wl-st-ic">${cls==='ok'?'✓':cls==='crew'?'':'✗'}</span>
+      <span class="wl-st-ic">${cls==='ok'?'✓':cls==='crew'?'צ':'✗'}</span>
       <span class="wl-st-name">${esc(name)}</span>
       <span class="wl-st-note">${note}</span></div>`;
   const logNote = list => list.map(l => `<a onclick="event.stopPropagation();openWlogView('${l.id}')">${esc(wlSiteName(l))} · ${wlTotal(l)} ש'</a>`).join(' · ');
