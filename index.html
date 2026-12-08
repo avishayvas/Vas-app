@@ -1174,6 +1174,7 @@ function wkInfo(j){
     return { kind:'פרויקט', head: p ? p.name : (j.site || ''), what: t ? [t.title, t.location].filter(Boolean).join(' · ') : (j.notes || ''),
       status: t ? t.status : (j.callStatus || ''), open: t ? `openTaskForm('${t.id}')` : '' };
   }
+  if (!kind && /מילואים|חופש|מחלה|היעדר/.test((j.site||'') + ' ' + (j.type||''))) return { kind:'היעדרות', head: j.site || j.type || '', what: j.notes || '', status: ' ', open: '' };
   if (kind === 'hub') return { kind:'משימת משרד', head: j.site || '', what: j.notes || '', status: j.callStatus || '', open: '' };
   return { kind: j.type || 'עבודה באתר', head: j.site || '', what: [j.notes, j.location].filter(Boolean).join(' · '), status: '', open: '' };
 }
