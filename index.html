@@ -321,8 +321,10 @@ body { background:#ECEFF3; }
 .card-title, .task-title, .wk-head, .cr-client { font-weight:700; }
 .vas-nav { background:#14202E; border-top:0; }
 .vas-nav-btn { color:#8D98A7; }
-.vas-nav-btn.active { color:#fff; }
-.vas-nav-btn.active .ic { color:#7FB0E0; }
+.vas-nav-btn { position:relative; border-radius:10px; margin:4px 2px; }
+.vas-nav-btn.active { color:#6CB4F2; background:rgba(108,180,242,.14); font-weight:700; }
+.vas-nav-btn.active .ic { color:#6CB4F2; }
+.vas-nav-btn.active::before { content:''; position:absolute; top:-4px; left:28%; right:28%; height:3px; border-radius:0 0 3px 3px; background:#6CB4F2; }
 .task-card, .kpi { border-inline-start-width:4px; }
 .act-bar { display:inline-flex; vertical-align:top; margin:10px 0 0; margin-inline-end:6px; padding:0; border:0; }
 .act-bar:has(.act-label), .act-bar:has(.act-label) + .act-bar { display:block; }
