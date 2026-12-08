@@ -1355,10 +1355,17 @@ function isWorkDay(d){ return new Date(d + 'T12:00:00').getDay() <= 4; }
 /* בדיקת חריגה ליום אחד — רק אי-החתמה, לא שעות: כניסה — יום שעבר בלי שום "התחלה". יציאה — יום שעבר שנשאר פתוח בלי "סיום". איחור אינו התרעה. */
 function dayViolations(list, name, d, t, now){
   const mine = list.filter(c => c.by === name && c.d === d).sort((x,y) => (x.t||'').localeCompare(y.t||''));
+  // גם "הגעתי לאתר" / "סיום עבודה באתר" במשימה או בקריאה נחשבים החתמה — בדיוק כמו בדוח השעות
+  const site = [];
+  ((S && S.tasks) || []).forEach(x => (x.presence||[]).forEach(p => { if (p && p.by === name && p.d === d) site.push(p); }));
+  ((S && S.calls) || []).forEach(x => (x.presence||[]).forEach(p => { if (p && p.by === name && p.d === d) site.push(p); }));
   const ins = mine.filter(c => c.type === 'in'), last = mine[mine.length - 1];
+  const siteIn = site.some(p => p.type === 'in');
+  const lastSiteOut = site.filter(p => p.type === 'out').map(p => p.t || '').sort().pop() || '';
   const out = [];
-  if (d < t && !ins.length) out.push({ type:'in' });
-  if (d < t && last && last.type === 'in') out.push({ type:'out' });
+  if (d < t && !ins.length && !siteIn) out.push({ type:'in' });
+  if (d < t && last && last.type === 'in' && !(lastSiteOut && lastSiteOut >= (last.t || ''))) out.push({ type:'out' });
+  if (d < t && !mine.length && siteIn && !lastSiteOut) out.push({ type:'out' });
   return out;
 }
 function alertSweep(force){
@@ -1368,7 +1375,9 @@ function alertSweep(force){
   const who = isHoursAdmin() ? alertWorkers().map(m => m.name) : (alertWorkers().some(m => m.name === USER) ? [USER] : []);
   if (!who.length) return;
   const now = nowTime(), t = today();
-  const days = []; for (let i = 0; i <= 6; i++){ const d = addDays(t, -i); if (d >= ALERT_START && isWorkDay(d)) days.push(d); }
+  // בדיקה חוזרת של כל 30 הימים — התרעה שהנתונים כבר לא תומכים בה נמחקת; התרעות חדשות רק על השבוע האחרון
+  const days = []; for (let i = 0; i <= 30; i++){ const d = addDays(t, -i); if (d >= ALERT_START && isWorkDay(d)) days.push(d); }
+  const newFrom = addDays(t, -6);
   const added = [];
   // הכול בתוך טרנזקציה — הנוכחות נקראת ישירות מהשרת, לא מעותק מקומי שאולי עוד לא התעדכן
   db.runTransaction(async tx => {
@@ -1391,7 +1400,7 @@ function alertSweep(force){
           if (still.late) x.late = still.late;
           return true;
         });
-        if ((ex[d] || {})[name]) return;
+        if ((ex[d] || {})[name] || d < newFrom) return;
         v.forEach(y => {
           const key = d + '|' + y.type + '|' + name;
           if (a.sent[key] || st.some(x => x.d === d && x.type === y.type)) return;
