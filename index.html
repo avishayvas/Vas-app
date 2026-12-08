@@ -314,6 +314,25 @@ body { background:#F3F4F6; color:#111827; font-size:15px; }
 .mo-cell.sel span { color:#fff; }
 .wk-row { display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid #EEF0F3; font-size:14px; }
 .wk-row span { color:#6B7280; } .wk-row b { font-weight:500; text-align:left; white-space:pre-wrap; }
+
+/* ---- גרסה 2: יותר ניגודיות, פעולות שקטות ---- */
+body { background:#ECEFF3; }
+.card, .kpi, .task-card { border-color:#DCE1E7; }
+.card-title, .task-title, .wk-head, .cr-client { font-weight:700; }
+.vas-nav { background:#14202E; border-top:0; }
+.vas-nav-btn { color:#8D98A7; }
+.vas-nav-btn.active { color:#fff; }
+.vas-nav-btn.active .ic { color:#7FB0E0; }
+.task-card, .kpi { border-inline-start-width:4px; }
+.act-bar { display:inline-flex; vertical-align:top; margin:10px 0 0; margin-inline-end:6px; padding:0; border:0; }
+.act-bar:has(.act-label), .act-bar:has(.act-label) + .act-bar { display:block; }
+.act-bar .act-btns { display:flex; flex-wrap:wrap; gap:6px; }
+.act-btns>.btn-tiny, .act-btns>.btn-mini { width:auto; }
+.btn-tiny { background:#fff; color:#1F2937; border:1px solid #CBD2DA; min-height:34px; padding:6px 12px; font-weight:500; font-size:13px; }
+.btn-tiny.t-green { color:#24663F; border-color:#9FCBB0; background:#F3FAF5; }
+.btn-tiny.t-red { color:#B42318; border-color:#EBB4AE; background:#fff; }
+.btn-tiny.t-go { background:#1E4E79; color:#fff; border-color:#1E4E79; font-weight:600; }
+.btn-tiny.ok { border-color:#2E7D4F; }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -635,7 +654,7 @@ function requirePos(title){
   });
 }
 function wdOpenToday(){
-  const mine = allCheckins().filter(c=>c.by===USER && c.d===today());
+  const mine = allCheckins().filter(c=>c.by===USER && c.d===today() && !isAbsence(c));
   const last = mine[mine.length-1];
   return last && last.type==='in' ? last : null;
 }
@@ -887,6 +906,7 @@ function startData(){
     try { ALERTS = snap.exists && snap.data().data ? JSON.parse(snap.data().data) : {}; } catch(e){ ALERTS = {}; }
     if (S){ render(); setTimeout(alertSweep, 2500); }
   }, e => console.warn('alerts:', e.code));
+  startSchedView();
   unsubCheckins = CHECKINS_DOC.onSnapshot(snap => {
     CHECKINS = (snap.exists && snap.data().list) || [];
     if (S) render();
@@ -1276,6 +1296,100 @@ function renderWeek(){
     </div>` + body;
 }
 
+/* ==================== היעדרות: חופשה / מחלה / מילואים ====================
+   העובד מסמן בעצמו ימי היעדרות. נשמר כרשומה במסמך הנוכחות (kind:'absence', יום לכל יום עבודה),
+   ונכנס גם ללו"ז השבועי (שורה בשם סוג ההיעדרות). ביום כזה אין התרעה על אי-החתמה.
+   גם היעדרות שהמשרד רשם בלו"ז (מילואים / חופשה / מחלה) פוטרת מהתרעה. */
+const ABS_TYPES = ['חופשה','מחלה','מילואים'];
+const ABS_RX = /מילואים|חופש|מחלה|היעדר/;
+function isAbsence(c){ return c && c.kind === 'absence'; }
+function absenceOn(name, d, list){
+  if ((list || allCheckins()).some(c => isAbsence(c) && c.by === name && c.d === d)) return true;
+  if (!SCHED || !SCHED.jobs) return false;
+  const ws = SCHED.workers || [];
+  const ids = ws.filter(w => w.name === name || (wkKey(w.name) && wkKey(w.name) === wkKey(name) && ws.filter(x => wkKey(x.name) === wkKey(name)).length === 1)).map(w => w.id);
+  return ((SCHED.jobs[d]) || []).some(j => j && j.status !== 'cancel' && ids.includes(j.workerId) && ABS_RX.test((j.site||'') + ' ' + (j.type||'')));
+}
+function myAbsences(){
+  const t = today();
+  const recs = allCheckins().filter(c => isAbsence(c) && c.by === USER && c.d >= addDays(t, -7));
+  const groups = {};
+  recs.forEach(r => { const g = groups[r.grp] = groups[r.grp] || { grp:r.grp, absType:r.absType, days:[] }; g.days.push(r.d); });
+  return Object.values(groups).map(g => (g.days.sort(), g)).sort((a,b) => a.days[0].localeCompare(b.days[0]));
+}
+function openAbsenceForm(){
+  if (!guardEdit()) return;
+  const t = today();
+  const list = myAbsences();
+  modalShell('סימון היעדרות', `
+    <label>סוג</label>
+    <select id="ab_type">${ABS_TYPES.map(x => `<option>${x}</option>`).join('')}</select>
+    <div class="form-2col">
+      <div><label>מתאריך</label><input type="date" id="ab_from" value="${t}"></div>
+      <div><label>עד תאריך</label><input type="date" id="ab_to" value="${t}"></div>
+    </div>
+    <label>הערה (לא חובה)</label>
+    <input type="text" id="ab_note" maxlength="120" placeholder="למשל: צו 8, אישור מחלה יישלח">
+    <div class="settings-sub" style="margin-top:10px">נרשם רק לימי ראשון עד חמישי. ההיעדרות תופיע בלו"ז השבועי, ובימים האלה לא תקבל התרעה על החתמה.</div>
+    <div class="form-actions"><button class="btn-primary" onclick="saveAbsence()">שמירה</button><button class="btn-secondary" onclick="closeModal()">ביטול</button></div>
+    ${list.length ? `<div class="card-title" style="margin:20px 0 6px">ההיעדרויות שלי</div>` + list.map(g => `
+      <div class="mini-task" style="cursor:default;align-items:center">
+        <div style="flex:1"><div class="mini-task-title">${esc(g.absType)}</div>
+        <div class="mini-task-sub">${fmtDate(g.days[0])}${g.days.length > 1 ? ' עד ' + fmtDate(g.days[g.days.length-1]) : ''} · ${g.days.length} ימים</div></div>
+        ${g.days[g.days.length-1] >= t ? `<button class="btn-tiny t-red" onclick="cancelAbsence('${g.grp}')">ביטול</button>` : ''}
+      </div>`).join('') : ''}`);
+}
+async function saveAbsence(){
+  const absType = (document.getElementById('ab_type')||{}).value || 'חופשה';
+  const from = (document.getElementById('ab_from')||{}).value, to = (document.getElementById('ab_to')||{}).value || from;
+  const note = ((document.getElementById('ab_note')||{}).value || '').trim();
+  if (!from || to < from){ toastMsg('טווח תאריכים לא תקין'); return; }
+  const days = []; for (let d = from; d <= to && days.length < 60; d = addDays(d, 1)) if (isWorkDay(d)) days.push(d);
+  if (!days.length){ toastMsg('אין ימי עבודה בטווח שנבחר'); return; }
+  const taken = days.filter(d => allCheckins().some(c => c.by === USER && c.d === d && c.type === 'in' && !isAbsence(c)));
+  if (taken.length && !confirm('כבר יש החתמת כניסה ב-' + taken.map(fmtDate).join(', ') + '. לסמן היעדרות בכל זאת?')) return;
+  const grp = uid();
+  const recs = days.map(d => ({ id: uid(), kind:'absence', type:'absence', absType, note, grp, by: USER, d, at: new Date().toISOString() }));
+  closeModal();
+  try {
+    await CHECKINS_DOC.set({ list: firebase.firestore.FieldValue.arrayUnion(...recs) }, { merge: true });
+    CHECKINS.push(...recs);
+  } catch(e){ console.error(e); toastMsg('השמירה נכשלה - בדקו חיבור'); return; }
+  pushLog('סימן ' + absType + ': ' + fmtDate(days[0]) + (days.length > 1 ? ' עד ' + fmtDate(days[days.length-1]) : ''));
+  await absToSchedule(recs, absType, note);
+  render();
+  toastMsg(absType + ' נרשמה ל-' + days.length + ' ימים');
+}
+async function cancelAbsence(grp){
+  const recs = allCheckins().filter(c => isAbsence(c) && c.grp === grp && c.by === USER && c.d >= today());
+  if (!recs.length || !confirm('לבטל את ההיעדרות מהיום והלאה?')) return;
+  try {
+    await CHECKINS_DOC.update({ list: firebase.firestore.FieldValue.arrayRemove(...recs) });
+    CHECKINS = CHECKINS.filter(c => !recs.some(r => r.id === c.id));
+  } catch(e){ console.error(e); toastMsg('הביטול נכשל - בדקו חיבור'); return; }
+  await absToSchedule(recs, '', '', true);
+  closeModal(); render(); toastMsg('ההיעדרות בוטלה');
+}
+/* כתיבה ללו"ז השבועי (vas/schedule) בטרנזקציה — רק השורות של ההיעדרות, בלי לגעת בשאר */
+async function absToSchedule(recs, absType, note, remove){
+  try {
+    const ref = db.collection('vas').doc('schedule');
+    await db.runTransaction(async tx => {
+      const snap = await tx.get(ref); if (!snap.exists) return;
+      const d0 = snap.data() || {}, jobs = JSON.parse(JSON.stringify(d0.jobs || {})), ws = d0.workers || [];
+      const w = ws.find(x => x.name === USER) || (ws.filter(x => wkKey(x.name) === wkKey(USER)).length === 1 ? ws.find(x => wkKey(x.name) === wkKey(USER)) : null);
+      if (!w) return;
+      recs.forEach(r => {
+        const id = 'abs_' + r.id;
+        jobs[r.d] = (jobs[r.d] || []).filter(j => j.id !== id);
+        if (!remove) jobs[r.d].push({ id, site: absType, type: absType, location:'', start:'', end:'', notes: note || 'סומן על ידי העובד', status:'planned', workerId: w.id, absId: r.id });
+        if (!jobs[r.d].length) delete jobs[r.d];
+      });
+      tx.set(ref, Object.assign({}, d0, { jobs, updatedAt: new Date().toISOString() }));
+    });
+  } catch(e){ console.warn('absence → schedule', e); }
+}
+
 /* ==================== Render ==================== */
 /* ==================== דוח קריאות שירות ==================== */
 let crFrom = '', crTo = '', crStatus = 'open', crUrg = '', crClient = '', crTech = '';
@@ -1488,7 +1602,8 @@ function alertWorkers(){ return (S.team||[]).filter(m => m.name && !HOURS_ADMINS
 function isWorkDay(d){ return new Date(d + 'T12:00:00').getDay() <= 4; }
 /* בדיקת חריגה ליום אחד - רק אי-החתמה, לא שעות: כניסה - יום שעבר בלי שום "התחלה". יציאה - יום שעבר שנשאר פתוח בלי "סיום". איחור אינו התרעה. */
 function dayViolations(list, name, d, t, now){
-  const mine = list.filter(c => c.by === name && c.d === d).sort((x,y) => (x.t||'').localeCompare(y.t||''));
+  if (absenceOn(name, d, list)) return [];   // חופשה / מחלה / מילואים — אין חובת החתמה
+  const mine = list.filter(c => c.by === name && c.d === d && !isAbsence(c)).sort((x,y) => (x.t||'').localeCompare(y.t||''));
   // גם "הגעתי לאתר" / "סיום עבודה באתר" במשימה או בקריאה נחשבים החתמה - בדיוק כמו בדוח השעות
   const site = [];
   ((S && S.tasks) || []).forEach(x => (x.presence||[]).forEach(p => { if (p && p.by === name && p.d === d) site.push(p); }));
@@ -1646,12 +1761,13 @@ function renderHome(){
       <button class="btn-mini" style="background:#B42318" onclick="dropLead('${l.fid}')">✕</button>
     </div></div></div>`).join('') + `</div>` : '';
   const ciHtml = (!READONLY && USER) ? (()=>{
-    const mine = allCheckins().filter(c=>c.by===USER && c.d===today());
+    const mine = allCheckins().filter(c=>c.by===USER && c.d===today() && !isAbsence(c));
+    const absToday = allCheckins().find(c=>isAbsence(c) && c.by===USER && c.d===today());
     const last = mine[mine.length-1];
     const onSite = last && last.type==='in';
     const first = mine.find(c=>c.type==='in');
     const w = workdays(today(), today(), USER)[0];
-    const status = onSite ? `התחלת ב-${esc(first ? first.t : last.t)} · יום העבודה פעיל`
+    const status = (absToday && !mine.length) ? `היום מסומן: ${esc(absToday.absType)}` : onSite ? `התחלת ב-${esc(first ? first.t : last.t)} · יום העבודה פעיל`
       : last ? `סיימת ב-${esc(last.t)}${w && w.mins ? ' · ' + fmtDur(w.mins) + ' שעות' : ''}`
       : 'טרם התחלת את יום העבודה';
     const btn = onSite
@@ -1662,7 +1778,7 @@ function renderHome(){
     return `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px">
       <div><div class="card-title" style="margin:0">יום עבודה ${helpBtn('checkin')}</div>
       <div class="settings-sub">${status}</div></div>
-      ${btn}
+      <div style="display:flex;gap:6px;flex-shrink:0;align-items:center">${(absToday && !mine.length) ? '' : btn}<button class="btn-tiny" onclick="openAbsenceForm()">היעדרות</button></div>
     </div>`;
   })() : '';
   const open = S.tasks.filter(t=>!['בוצע','אושר'].includes(t.status));
@@ -1912,7 +2028,7 @@ function taskCard(t){
       ${nudgeBlock('task', t)}
       ${presenceBlock('task', t)}
       ${finishBlock('task', t)}
-      ${t.signId?`<div class="act-bar"><div class="act-btns"><button class="btn-tiny" style="background:#EFF7F0;color:#24663F" onclick="event.stopPropagation();openPhoto('${t.signId}')">חתימת לקוח${t.signName?`: ${esc(t.signName)}`:''}</button></div></div>`:(!READONLY&&USER?`<div class="act-bar"><div class="act-btns"><button class="btn-tiny" onclick="event.stopPropagation();openSignModal('task','${t.id}')">החתמת לקוח</button></div></div>`:'')}
+      ${t.signId?`<div class="act-bar"><div class="act-btns"><button class="btn-tiny t-green" onclick="event.stopPropagation();openPhoto('${t.signId}')">חתימת לקוח${t.signName?`: ${esc(t.signName)}`:''}</button></div></div>`:(!READONLY&&USER?`<div class="act-bar"><div class="act-btns"><button class="btn-tiny" onclick="event.stopPropagation();openSignModal('task','${t.id}')">החתמת לקוח</button></div></div>`:'')}
       ${billingBlock('task', t)}
     </div>`;
 }
@@ -2094,7 +2210,7 @@ function renderCalls(){
         ${nudgeBlock('call', c)}
         ${presenceBlock('call', c)}
         ${finishBlock('call', c)}
-        ${c.signId?`<div class="act-bar"><div class="act-btns"><button class="btn-tiny" style="background:#EFF7F0;color:#24663F" onclick="event.stopPropagation();openPhoto('${c.signId}')">חתימת לקוח${c.signName?`: ${esc(c.signName)}`:''}</button></div></div>`:(!READONLY&&USER?`<div class="act-bar"><div class="act-btns"><button class="btn-tiny" onclick="event.stopPropagation();openSignModal('call','${c.id}')">החתמת לקוח</button></div></div>`:'')}
+        ${c.signId?`<div class="act-bar"><div class="act-btns"><button class="btn-tiny t-green" onclick="event.stopPropagation();openPhoto('${c.signId}')">חתימת לקוח${c.signName?`: ${esc(c.signName)}`:''}</button></div></div>`:(!READONLY&&USER?`<div class="act-bar"><div class="act-btns"><button class="btn-tiny" onclick="event.stopPropagation();openSignModal('call','${c.id}')">החתמת לקוח</button></div></div>`:'')}
         ${billingBlock('call', c)}
       </div>`).join('')}
     ${READONLY?'':'<button class="fab" onclick="openCallForm()">＋ קריאה חדשה</button>'}`;
@@ -2990,7 +3106,7 @@ function finishBlock(kind, x){
   if (READONLY || !USER) return '';
   const final = kind==='task' ? ['בוצע','אושר'].includes(x.status) : x.status==='נסגרה';
   if (final) return `<div class="task-notes" style="background:#EFF7F0;color:#24663F;font-weight:700">העבודה הסתיימה${x.closedBy||x.updatedBy?' · '+esc(x.closedBy||x.updatedBy):''}${x.closedAt||x.updatedAt?' · '+fmtDate(x.closedAt||x.updatedAt):''}${x.closedTime?' '+esc(x.closedTime):''}${x.billing?'':' - ממתין לחיוב '}</div>`;
-  return `<div class="act-bar"><div class="act-btns" style="width:100%"><button class="btn-mini" style="background:#2E7D4F;width:100%;padding:11px;font-size:14px" onclick="event.stopPropagation();finishWork('${kind}','${x.id}')">סיימתי את העבודה - להעביר לחיוב</button></div></div>`;
+  return `<div class="act-bar"><div class="act-btns"><button class="btn-tiny t-go" onclick="event.stopPropagation();finishWork('${kind}','${x.id}')">סיימתי - להעביר לחיוב</button></div></div>`;
 }
 function finishWork(kind, id){
   if (!guardEdit()) return;
@@ -3028,7 +3144,7 @@ async function markPresence(kind, id){
   const rec = Object.assign({ by: USER, type, d: today(), t: nowTime(), noGps: !pos }, pos || {});
   x.presence.push(rec);
   // הגיע לאתר בלי שהתחיל יום עבודה - מתחילים אוטומטית מאותה נקודה
-  if (type === 'in' && !allCheckins().some(c=>c.by===USER && c.d===today())){
+  if (type === 'in' && !allCheckins().some(c=>c.by===USER && c.d===today() && !isAbsence(c))){
     await saveCheckin(Object.assign({ id: uid(), kind:'day', type:'in', by:USER, d:today(), t:rec.t, site:'', auto:true, noGps: !pos }, pos || {}));
     pushLog('▶ יום עבודה התחיל אוטומטית בהגעה לאתר');
   }
@@ -3244,7 +3360,7 @@ function clientUpdateBlock(c){
     h += `<div class="act-label" style="color:#2E7D4F;margin-top:8px">הלקוח עודכן · ${esc(c.clientUpdated.t)} (${esc(c.clientUpdated.by)})</div>`;
   }
   const label = c.status === 'נסגרה' ? 'עדכון סיום ללקוח' : c.clientUpdated ? 'עדכון נוסף ללקוח' : 'אישור קבלה ללקוח בוואטסאפ';
-  h += `<div class="act-bar"><div class="act-btns"><button class="btn-tiny" style="background:${c.clientUpdated?'#EDF0F3':'#2E7D4F'};color:${c.clientUpdated?'#24663F':'#fff'}" onclick="event.stopPropagation();sendClientUpdate('${c.id}')">${label}</button></div></div>`;
+  h += `<div class="act-bar"><div class="act-btns"><button class="btn-tiny t-green" onclick="event.stopPropagation();sendClientUpdate('${c.id}')">${label}</button></div></div>`;
   return h;
 }
 function sendClientUpdate(id){
@@ -3287,7 +3403,7 @@ function nudgeBlock(kind, x){
     else if (isAdmin()) h += `<div class="act-btns" style="margin-top:7px"><button class="btn-tiny" onclick="event.stopPropagation();ackNudge('${kind}','${x.id}')">✕ ביטול</button></div>`;
     h += `</div>`;
   } else if (isAdmin() && !final && assignee && assignee !== USER){
-    h += `<div class="act-bar"><div class="act-btns"><button class="btn-tiny" style="background:#FDF3F2;color:#B33" onclick="event.stopPropagation();sendNudge('${kind}','${x.id}')">נדנוד ל${esc(assignee)}</button></div></div>`;
+    h += `<div class="act-bar"><div class="act-btns"><button class="btn-tiny t-red" onclick="event.stopPropagation();sendNudge('${kind}','${x.id}')">נדנוד ל${esc(assignee)}</button></div></div>`;
   }
   return h;
 }
