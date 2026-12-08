@@ -499,7 +499,9 @@ const uid = () => Math.random().toString(36).slice(2,9) + Date.now().toString(36
 const today = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
 const fmtDate = d => { if(!d) return ''; const [y,m,day]=d.split('-'); return `${day}/${m}/${y}`; };
 const isOverdue = t => t.due && t.due < today() && t.status!=='בוצע' && t.status!=='אושר';
-const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+// תוכן שמוצג על המסך: בלי אימוג'ים ובלי מקף ארוך (גם בנתונים ישנים, למשל קריאות שנפתחו מהטופס)
+const cleanTxt = s => String(s||'').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B50}\u{2B55}\u{23E9}-\u{23FA}\u{FE0F}\u{200D}]\s?/gu,'').replace(/ — /g,' - ');
+const esc = s => cleanTxt(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const projName = id => { const p=(S.projects||[]).find(x=>x.id===id); return p?p.name:'—'; };
 
 document.getElementById('hdrDate').textContent = fmtDate(today());
