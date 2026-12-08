@@ -50,7 +50,7 @@ function run(kind, dry){
 
   team.forEach(m => {
     // רשומות היעדרות (חופשה / מחלה / מילואים) אינן החתמה - הן פוטרות את היום
-    const absent = d => all.some(c => c.kind === 'absence' && c.by === m.name && c.d === d);
+    const absent = d => isAbsent(all, m.name, d);
     const ofDay = d => all.filter(c => c.by === m.name && c.d === d && c.kind !== 'absence' && c.t).sort((a,b) => String(a.t).localeCompare(String(b.t)));
     if (absent(day) && kind === 'out') return;
     const todays = ofDay(day), last = todays[todays.length - 1];
@@ -101,7 +101,7 @@ function evening(dry){
   let changed = false;
   team.forEach(m => {
     if ((alerts.exempt[day] || {})[m.name]) return;
-    if (all.some(c => c.kind === 'absence' && c.by === m.name && c.d === day)) return;
+    if (isAbsent(all, m.name, day)) return;
     const mine = all.filter(c => c.by === m.name && c.d === day && c.kind !== 'absence' && c.t).sort((a,b) => String(a.t).localeCompare(String(b.t)));
     const site = presence.filter(p => p.by === m.name);
     const started = mine.some(c => c.type === 'in') || site.some(p => p.type === 'in');
@@ -146,6 +146,18 @@ function loadWorklogs(day){
     headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
   if (r.getResponseCode() !== 200) throw new Error('קריאת יומני עבודה נכשלה ' + r.getResponseCode() + ': ' + r.getContentText().slice(0, 300));
   return JSON.parse(r.getContentText()).filter(x => x.document).map(x => decodeFields(x.document.fields || {}));
+}
+/* היעדרות: רשומה שהעובד סימן באפליקציה, או שורת מילואים / חופשה / מחלה שהמשרד רשם בלו"ז השבועי */
+let SCHED_CACHE = null;
+function loadSchedule(){ if (!SCHED_CACHE) SCHED_CACHE = fsGet('vas/schedule', ['workers', 'jobs']) || {}; return SCHED_CACHE; }
+function firstName(n){ return String(n || '').replace(/["'׳״.]/g, '').trim().split(/\s+/)[0] || ''; }
+function isAbsent(all, name, d){
+  if (all.some(c => c.kind === 'absence' && c.by === name && c.d === d)) return true;
+  const sc = loadSchedule(), ws = sc.workers || [];
+  let w = ws.find(x => x.name === name);
+  if (!w){ const f = ws.filter(x => firstName(x.name) && firstName(x.name) === firstName(name)); if (f.length === 1) w = f[0]; }
+  if (!w) return false;
+  return ((sc.jobs || {})[d] || []).some(j => j && j.workerId === w.id && j.status !== 'cancel' && /מילואים|חופש|מחלה|היעדר/.test((j.site || '') + ' ' + (j.type || '')));
 }
 function prevWorkDay(day){
   for (let i = 1; i <= 7; i++){
