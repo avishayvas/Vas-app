@@ -1046,13 +1046,101 @@ function compressImage(file, maxDim=900, quality=0.72){
 }
 
 /* ==================== Nav ==================== */
-const NAV = [['home','🏠','ראשי'],['tasks','📋','משימות'],['calls','🛠️','קריאות'],['wlog','📝','יומן'],['reports','📤','דוחות'],['settings','⚙️','ניהול']];
+const NAV = [['home','🏠','ראשי'],['week','🗓️','לו"ז'],['tasks','📋','משימות'],['calls','🛠️','קריאות'],['wlog','📝','יומן'],['reports','📤','דוחות'],['settings','⚙️','ניהול']];
 function renderNav(){
   document.getElementById('nav').innerHTML = NAV.map(([k,ic,label]) =>
     `<button class="vas-nav-btn${tab===k?' active':''}" onclick="goTab('${k}')"><span class="ic">${ic}</span><span>${label}</span></button>`
   ).join('');
 }
 function goTab(k){ tab = k; render(); window.scrollTo(0,0); }
+
+
+/* ==================== לו"ז שבועי (מתוך vas-schedule, קריאה בלבד) ====================
+   הלו"ז שהמשרד מנהל ב-vas-schedule (מסמך vas/schedule). קריאות ומשימות ששובצו לעובד נכנסות אליו אוטומטית
+   ממרכז המשימות, כך שכל עובד רואה כאן מה מחכה לו השבוע. ברירת המחדל: רק השיבוצים שלי. */
+let SCHED = null, unsubSched = null, wkOffset = 0, wkMine = true;
+function startSchedView(){
+  if (unsubSched) return;
+  unsubSched = db.collection('vas').doc('schedule').onSnapshot(snap => {
+    SCHED = snap.exists ? (snap.data() || {}) : { jobs:{}, workers:[] };
+    if (S && tab==='week') render();
+  }, e => { console.warn('schedule:', e.code); SCHED = { err: e.code || 'error', jobs:{}, workers:[] }; if (S && tab==='week') render(); });
+}
+function wkKey(n){ return String(n||'').replace(/["'׳״.]/g,'').trim().split(/\s+/)[0] || ''; }
+function wkMyWorkerIds(){
+  const ws = (SCHED && SCHED.workers) || [];
+  if (!USER) return [];
+  const exact = ws.filter(w => w.name === USER);
+  if (exact.length) return exact.map(w => w.id);
+  return ws.filter(w => wkKey(w.name) && wkKey(w.name) === wkKey(USER)).map(w => w.id);
+}
+function wkWeekDays(){
+  const t = new Date(today() + 'T12:00:00');
+  const sun = addDays(today(), -t.getDay() + wkOffset * 7);
+  return [0,1,2,3,4,5].map(i => addDays(sun, i));
+}
+function renderWeek(){
+  startSchedView();
+  if (!SCHED) return `<div class="card empty">טוען את הלו"ז…</div>`;
+  if (SCHED.err) return `<div class="card empty">אין גישה ללו"ז השבועי כרגע.</div>`;
+  const ws = SCHED.workers || [];
+  const wname = id => (ws.find(w => w.id === id) || {}).name || '';
+  const mine = wkMyWorkerIds();
+  const canMine = mine.length > 0;
+  const onlyMine = wkMine && canMine;
+  const days = wkWeekDays();
+  const t = today();
+  const ST = { planned:['מתוכנן','#6C8FB3'], active:['בביצוע','#D0975A'], done:['הושלם','#5C9A7A'], cancel:['בוטל','#9AA0AA'] };
+  const KIND = { call:'קריאה', task:'משימה', hub:'משרד' };
+  const dayHtml = d => {
+    let list = ((SCHED.jobs || {})[d] || []).filter(j => j && j.status !== 'cancel');
+    if (onlyMine) list = list.filter(j => mine.includes(j.workerId));
+    // מאחדים לפי עבודה (אתר + סוג + הערות) — כדי לראות מי עוד בצוות
+    const groups = [];
+    list.forEach(j => {
+      const k = (j.linkKey || '') + '|' + (j.site||'') + '|' + (j.type||'') + '|' + (j.notes||'') + '|' + (j.start||'');
+      let g = groups.find(x => x.k === k);
+      if (!g){ g = { k, j, who: [] }; groups.push(g); }
+      g.who.push(wname(j.workerId));
+    });
+    groups.sort((a,b) => (a.j.start||'99').localeCompare(b.j.start||'99'));
+    const dt = new Date(d + 'T12:00:00');
+    const label = dt.toLocaleDateString('he-IL', { weekday:'long' }) + ' ' + dt.getDate() + '.' + (dt.getMonth()+1);
+    return `<div class="card" style="${d===t?'border:2px solid #6C8FB3;':''}${d<t?'opacity:.72;':''}">
+      <div class="card-title" style="display:flex;justify-content:space-between;align-items:center">
+        <span>${esc(label)}${d===t?' · היום':''}</span><span style="font-size:12px;color:#8A8F9C">${groups.length || ''}</span></div>
+      ${groups.length ? groups.map(g => {
+        const j = g.j, st = ST[j.status] || ST.planned;
+        const kind = j.linkKey ? KIND[String(j.linkKey).split(':')[0]] : '';
+        const crew = onlyMine ? (((SCHED.jobs||{})[d]||[]).filter(x => x.status!=='cancel' && x !== j && (x.linkKey ? x.linkKey===j.linkKey : (x.site===j.site && x.notes===j.notes)) && !mine.includes(x.workerId)).map(x => wname(x.workerId)).filter(Boolean)) : g.who;
+        return `<div class="mini-task" style="cursor:default;align-items:flex-start">
+          <span class="dot" style="background:${st[1]};margin-top:6px"></span>
+          <div style="flex:1;min-width:0">
+            <div class="mini-task-title">${esc(j.site || '—')}${j.start?` <span dir="ltr" style="font-weight:600;color:#6C8FB3;unicode-bidi:isolate">${esc(j.start)}${j.end?'–'+esc(j.end):''}</span>`:''}</div>
+            <div class="mini-task-sub">${[j.type, kind && !String(j.type||'').includes(kind) ? kind : '', j.location].filter(Boolean).map(esc).join(' · ')}${j.notes?`<br>${esc(j.notes)}`:''}
+              ${crew.length ? `<br>${onlyMine?'יחד עם':'צוות'}: ${crew.map(esc).join(', ')}` : ''}
+              <br><span style="color:${st[1]};font-weight:700">${st[0]}</span>${j.callStatus && j.callStatus!==st[0]?` · ${esc(j.callStatus)}`:''}</div>
+          </div></div>`;
+      }).join('') : `<div style="color:#9AA0AA;font-size:13px;padding:4px 0">${onlyMine?'אין לך שיבוץ ביום הזה':'אין שיבוצים'}</div>`}
+    </div>`;
+  };
+  const range = days[0].slice(8) + '.' + Number(days[0].slice(5,7)) + ' – ' + days[5].slice(8) + '.' + Number(days[5].slice(5,7));
+  return `<div class="card">
+      <div class="card-title">🗓️ לו"ז שבועי</div>
+      <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap">
+        <div style="display:flex;gap:6px;align-items:center">
+          <button class="btn-mini" style="background:#6C8FB3" onclick="wkOffset--;render()">‹ קודם</button>
+          <b style="min-width:92px;text-align:center">${esc(range)}</b>
+          <button class="btn-mini" style="background:#6C8FB3" onclick="wkOffset++;render()">הבא ›</button>
+          ${wkOffset?`<button class="btn-mini" style="background:#8A8F9C" onclick="wkOffset=0;render()">השבוע</button>`:''}
+        </div>
+        ${canMine ? `<div style="display:flex;gap:6px">
+          <button class="btn-mini" style="background:${onlyMine?'#2F3A4F':'#C9CDD4'}" onclick="wkMine=true;render()">שלי</button>
+          <button class="btn-mini" style="background:${!onlyMine?'#2F3A4F':'#C9CDD4'}" onclick="wkMine=false;render()">כל הצוות</button></div>`
+          : `<div style="font-size:12px;color:#8A8F9C">השם שלך לא נמצא בלו"ז — מוצג כל הצוות</div>`}
+      </div>
+    </div>` + days.map(dayHtml).join('');
+}
 
 /* ==================== Render ==================== */
 /* ==================== דוח קריאות שירות ==================== */
@@ -1398,6 +1486,7 @@ function render(){
   else if (tab==='tasks') app.innerHTML = renderTasks();
   else if (tab==='calls') app.innerHTML = renderCalls();
   else if (tab==='wlog') app.innerHTML = renderWlog();
+  else if (tab==='week') app.innerHTML = renderWeek();
   else if (tab==='reports') app.innerHTML = renderReports();
   else app.innerHTML = renderSettings();
   hydratePhotos();
