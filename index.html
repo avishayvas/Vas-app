@@ -336,6 +336,26 @@ body { background:#ECEFF3; }
 .btn-secondary { background:#E6ECF3; color:#1C2B3D; border:1px solid #AEBBCB; }
 .btn-tiny.t-go { background:#1E4E79; color:#fff; border-color:#1E4E79; font-weight:600; }
 .btn-tiny.ok { border-color:#2E7D4F; }
+/* ציוד נדרש לטכנאי */
+.eq-box{margin-top:8px;border:1px solid #DCE2EA;border-radius:10px;background:#FAFBFC}
+.eq-box>summary{list-style:none;cursor:pointer;padding:8px 10px;font-size:13px;font-weight:700;color:#1E4E79;display:flex;align-items:center;gap:8px}
+.eq-box>summary::-webkit-details-marker{display:none}
+.eq-box>summary .eq-cnt{font-weight:600;color:#5B6B82;font-size:12px}
+.eq-box>summary .eq-arrow{margin-inline-start:auto;color:#8A8F9C;font-size:11px}
+.eq-box[open]>summary .eq-arrow{transform:rotate(180deg)}
+.eq-list{padding:0 10px 8px}
+.eq-item{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #EDF0F3;font-size:13px}
+.eq-item input{width:18px;height:18px;flex:none;accent-color:#2E7D4F}
+.eq-item .eq-q{flex:none;min-width:58px;font-weight:700;color:#1F2A37}
+.eq-item .eq-n{flex:1;min-width:0;word-break:break-word}
+.eq-item .eq-sku{color:#8A8F9C;font-size:11.5px;direction:ltr;unicode-bidi:isolate}
+.eq-item.got .eq-n,.eq-item.got .eq-q{color:#8A8F9C;text-decoration:line-through}
+.eq-foot{display:flex;gap:8px;align-items:center;justify-content:space-between;padding-top:6px;font-size:11.5px;color:#8A8F9C}
+.eq-row{display:grid;grid-template-columns:minmax(0,1fr) 62px 66px 34px;gap:6px;align-items:center;margin-bottom:6px}
+.eq-row .eq-sku-in{grid-column:1/-2}
+.modal-body .eq-row input,.modal-body .eq-row select{padding:8px 8px;font-size:13.5px}
+.eq-row .eq-del{border:1px solid #E2E6EB;background:#fff;border-radius:8px;height:36px;color:#9B1C12;font-size:14px;cursor:pointer}
+.eq-sep{border-top:1px dashed #E2E6EB;margin:2px 0 8px}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -2035,6 +2055,7 @@ function taskCard(t){
         ${t.closedBy?`<span>${esc(t.closedBy)}</span>`:''}
       </div>
       ${t.notes?`<div class="task-notes">${esc(t.notes)}</div>`:''}
+      ${equipBlock('task', t)}
       ${t.doneDesc?`<div class="task-notes" style="background:#EEF3F9;color:#1E4E79;font-weight:600">בוצע: ${esc(t.doneDesc)}${t.doneQty?`<br>כמויות: ${esc(t.doneQty)}`:''}${t.doneBy?`<br><span style="font-weight:500;font-size:12px">דווח ע"י ${esc(t.doneBy)} · ${fmtDate(t.doneAt||'')}</span>`:''}</div>`:''}
       ${t.report?`<div class="task-notes" style="background:#EEF3FA;color:#1E4E79;font-weight:600">בוצע: ${esc(t.report)}${t.qty?` · ${esc(t.qty)}`:''}</div>`:''}
       ${t.upsell?`<div class="task-notes" style="background:#EFF7F0;color:#24663F;font-weight:600">${esc(t.upsellType||'מכירה נוספת')}: ${esc(t.upsell)}${t.upsellAmt?` - ${esc(t.upsellAmt)} ₪`:''}${t.updatedBy?` (${esc(t.updatedBy)})`:''}${t.upsellPaid?' · תוגמל ✓':''}</div>`:''}
@@ -2217,6 +2238,7 @@ function renderCalls(){
         ${c.phone?`<div class="task-meta"><a href="tel:${esc(c.phone)}">${esc(c.phone)}</a></div>`:''}
         ${clientUpdateBlock(c)}
         ${c.notes?`<div class="task-notes">${esc(c.notes)}</div>`:''}
+        ${equipBlock('call', c)}
         ${c.doneDesc?`<div class="task-notes" style="background:#EEF3F9;color:#1E4E79;font-weight:600">בוצע: ${esc(c.doneDesc)}${c.doneQty?`<br>כמויות: ${esc(c.doneQty)}`:''}${c.doneBy?`<br><span style="font-weight:500;font-size:12px">דווח ע"י ${esc(c.doneBy)} · ${fmtDate(c.doneAt||'')}</span>`:''}</div>`:''}
         ${c.report?`<div class="task-notes" style="background:#EEF3FA;color:#1E4E79;font-weight:600">בוצע: ${esc(c.report)}${c.qty?` · ${esc(c.qty)}`:''}</div>`:''}
         ${c.upsell?`<div class="task-notes" style="background:#EFF7F0;color:#24663F;font-weight:600">${esc(c.upsellType||'מכירה נוספת')}: ${esc(c.upsell)}${c.upsellAmt?` - ${esc(c.upsellAmt)} ₪`:''}${c.updatedBy?` (${esc(c.updatedBy)})`:''}${c.upsellPaid?' · תוגמל ✓':''}</div>`:''}
@@ -2348,6 +2370,99 @@ async function deleteCall(id){
   S.calls = S.calls.filter(x=>x.id!==id);
   await persist();
   closeModal(); render(); toastMsg('הקריאה נמחקה');
+}
+
+
+/* ---------- ציוד נדרש לטכנאי (equip) ----------
+   נשמר על המשימה/הקריאה עצמה ב-vas/punch כ-equip: [{id, sku, name, qty, unit, got, gotBy}]
+   מרכז המשימות כותב ואוסף לאותו שדה בדיוק, כך שאפשר למלא מכל צד. got = הטכנאי סימן שהפריט הועמס/נאסף. */
+const EQ_UNITS = ['יח׳','מטר','גליל','קרטון','חבילה','זוג','סט','ק״ג','ליטר'];
+function eqRows(x){ return Array.isArray(x && x.equip) ? x.equip.filter(r=>r && r.name) : []; }
+function eqQtyText(r){ return (r.qty!==undefined && r.qty!==null && r.qty!=='' ? r.qty : '1') + ' ' + (r.unit||'יח׳'); }
+function eqKnownNames(){
+  const set = new Set();
+  [].concat(S.tasks||[], S.calls||[]).forEach(x=>eqRows(x).forEach(r=>set.add(r.name)));
+  return Array.from(set).sort((a,b)=>a.localeCompare(b,'he')).slice(0,400);
+}
+function equipBlock(kind, x){
+  const rows = eqRows(x);
+  const canEdit = !READONLY && !!USER;
+  if (!rows.length){
+    return canEdit ? `<div class="act-bar"><div class="act-btns"><button class="btn-tiny" onclick="event.stopPropagation();openEquipForm('${kind}','${x.id}')">ציוד נדרש</button></div></div>` : '';
+  }
+  const got = rows.filter(r=>r.got).length;
+  const open = window._eqOpen && window._eqOpen[kind + x.id];
+  return `<details class="eq-box"${open?' open':''} ontoggle="(window._eqOpen=window._eqOpen||{})['${kind}${x.id}']=this.open" onclick="event.stopPropagation()">
+    <summary>ציוד נדרש <span class="eq-cnt">${rows.length} פריטים · הועמסו ${got}/${rows.length}</span><span class="eq-arrow">▼</span></summary>
+    <div class="eq-list">
+      ${rows.map(r=>`<label class="eq-item${r.got?' got':''}">
+        <input type="checkbox"${r.got?' checked':''}${canEdit?'':' disabled'} onchange="toggleEquipGot('${kind}','${x.id}','${esc(r.id)}',this.checked)">
+        <span class="eq-q">${esc(eqQtyText(r))}</span>
+        <span class="eq-n">${esc(r.name)}${r.sku?`<br><span class="eq-sku">${esc(r.sku)}</span>`:''}</span>
+      </label>`).join('')}
+      <div class="eq-foot"><span>${x.equipBy?`עודכן ע"י ${esc(x.equipBy)}${x.equipAt?' · '+fmtDate(x.equipAt):''}`:''}</span>
+        ${canEdit?`<button class="btn-tiny" onclick="openEquipForm('${kind}','${x.id}')">עריכת הרשימה</button>`:''}</div>
+    </div>
+  </details>`;
+}
+async function toggleEquipGot(kind, id, rowId, on){
+  if (!guardEdit()) { render(); return; }
+  const x = _find(kind, id); if (!x) return;
+  const r = (x.equip||[]).find(e=>e && e.id===rowId); if (!r) return;
+  r.got = !!on; r.gotBy = on ? USER : '';
+  await persist(); render();
+}
+function eqRowHtml(r){
+  const unit = r.unit || 'יח׳';
+  return `<div class="eq-row" data-id="${esc(r.id||'')}" data-got="${r.got?'1':''}" data-gotby="${esc(r.gotBy||'')}">
+    <input class="eq-name" list="eqNames" placeholder="פריט (למשל: בורג 4x40, כבל CAT6)" value="${esc(r.name||'')}">
+    <input class="eq-qty" type="number" inputmode="decimal" min="0" step="any" value="${esc(r.qty===undefined||r.qty===null?'1':r.qty)}">
+    <select class="eq-unit">${EQ_UNITS.concat(EQ_UNITS.includes(unit)?[]:[unit]).map(u=>`<option${u===unit?' selected':''}>${esc(u)}</option>`).join('')}</select>
+    <button type="button" class="eq-del" onclick="eqDelRow(this)" aria-label="הסרה">✕</button>
+    <input class="eq-sku-in" placeholder="מק״ט / דגם (לא חובה)" dir="ltr" value="${esc(r.sku||'')}">
+  </div><div class="eq-sep"></div>`;
+}
+function eqDelRow(btn){
+  const row = btn.closest('.eq-row'); if (!row) return;
+  const sep = row.nextElementSibling; if (sep && sep.classList.contains('eq-sep')) sep.remove();
+  row.remove();
+  if (!document.querySelector('#eq_rows .eq-row')) eqAddRow();
+}
+function eqAddRow(){
+  const box = document.getElementById('eq_rows'); if (!box) return;
+  box.insertAdjacentHTML('beforeend', eqRowHtml({}));
+  const all = box.querySelectorAll('.eq-name'); const last = all[all.length-1]; if (last) last.focus();
+}
+function openEquipForm(kind, id){
+  if (!guardEdit()) return;
+  const x = _find(kind, id); if (!x) return;
+  const rows = eqRows(x);
+  const title = kind==='task' ? (x.title||'') : (x.customer||'');
+  modalShell('ציוד נדרש לביצוע', `
+    <div class="settings-sub" style="margin-bottom:10px">${esc(title)}${kind==='call'&&x.desc?' · '+esc(x.desc):''}<br>רשימת כל הציוד שהטכנאי צריך להעמיס לפני היציאה - כולל כבילה, צנרת, ברגים ודיבלים.</div>
+    <div id="eq_rows">${(rows.length?rows:[{}]).map(eqRowHtml).join('')}</div>
+    <datalist id="eqNames">${eqKnownNames().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+    <button type="button" class="btn-tiny" style="width:100%" onclick="eqAddRow()">+ הוספת פריט</button>
+    <div class="form-actions">
+      <button class="btn-primary" onclick="saveEquip('${kind}','${id}')">שמירה</button>
+    </div>`);
+}
+async function saveEquip(kind, id){
+  const x = _find(kind, id); if (!x) { closeModal(); toastMsg('הפריט לא נמצא'); return; }
+  const rows = [];
+  document.querySelectorAll('#eq_rows .eq-row').forEach(el=>{
+    const name = el.querySelector('.eq-name').value.trim(); if (!name) return;
+    const q = el.querySelector('.eq-qty').value.trim();
+    const rid = el.getAttribute('data-id') || ('e' + uid());
+    const prev = (x.equip||[]).find(e=>e && e.id===rid);
+    rows.push({ id: rid, sku: el.querySelector('.eq-sku-in').value.trim(), name, qty: q===''?'1':q, unit: el.querySelector('.eq-unit').value || 'יח׳',
+      got: prev ? !!prev.got : false, gotBy: prev ? (prev.gotBy||'') : '' });
+  });
+  x.equip = rows; x.equipBy = USER; x.equipAt = today();
+  x.updatedBy = USER; x.updatedAt = today();
+  pushLog('עדכן ציוד נדרש: ' + (kind==='task' ? x.title : x.customer) + ' (' + rows.length + ' פריטים)');
+  await persist();
+  closeModal(); render(); toastMsg('רשימת הציוד נשמרה ✓');
 }
 
 /* ---------- Reports ---------- */
