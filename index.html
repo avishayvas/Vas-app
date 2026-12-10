@@ -1857,6 +1857,7 @@ function renderHome(){
       </div>` : ''}`;
     })()}
     ${isAdmin() ? pendingCard() : ''}
+    ${procHomeCard()}
     ${myDayCard()}
     <div class="card">
       <div class="card-title">פתוחות לפי פרויקט</div>
@@ -1985,7 +1986,7 @@ function staleItems(){
   return out.sort((a,b)=>b.days-a.days);
 }
 function billPending(){
-  return [...S.tasks.filter(t=>['בוצע','אושר'].includes(t.status) && !t.billing), ...S.calls.filter(c=>c.status==='נסגרה' && !c.billing)];
+  return [...S.tasks.filter(t=>['בוצע','אושר'].includes(t.status) && !t.billing && !procNeedsReview(t)), ...S.calls.filter(c=>c.status==='נסגרה' && !c.billing && !procNeedsReview(c))];
 }
 function kpiGo(kind){
   if (kind === 'bill' && !billOpen){ billOpen = true; render(); }
@@ -2062,6 +2063,7 @@ function taskCard(t){
       ${mediaStrip(taskMedia(t))}
       ${claimBlock('task', t)}
       ${nudgeBlock('task', t)}
+      ${procBlock('task', t)}
       ${presenceBlock('task', t)}
       ${finishBlock('task', t)}
       ${t.signId?`<div class="act-bar"><div class="act-btns"><button class="btn-tiny t-green" onclick="event.stopPropagation();openPhoto('${t.signId}')">חתימת לקוח${t.signName?`: ${esc(t.signName)}`:''}</button></div></div>`:(!READONLY&&USER?`<div class="act-bar"><div class="act-btns"><button class="btn-tiny" onclick="event.stopPropagation();openSignModal('task','${t.id}')">החתמת לקוח</button></div></div>`:'')}
@@ -2088,8 +2090,8 @@ let pendingPhotos = []; // {id?, data} - data present for new, id for existing
 function openTaskForm(id){
   if (!guardEdit()) return;
   const t = id ? S.tasks.find(x=>x.id===id) : null;
-  pendingPhotos = t ? taskMedia(t).map(m=>({ id: m.id, kind: m.kind })) : [];
-  window.MEDIA_MAX = 4;
+  pendingPhotos = t ? taskMedia(t).map(m=>({ id: m.id, kind: m.kind, tag: m.tag })) : [];
+  window.MEDIA_MAX = Math.max(4, pendingPhotos.length + 2);
   const f = t || { projectId:(S.projects.find(p=>p.active)||{}).id||'', title:'', location:'', discipline:'כללי', assignee:'', urgency:'רגיל', status:'פתוח', due:'', notes:'' };
   modalShell(t?'עריכת משימה':'משימה חדשה', `
     <label>פרויקט</label>
@@ -2182,7 +2184,7 @@ async function saveTask(id){
   toastMsg('שומר…');
   const media = [];
   for (const p of pendingPhotos){
-    if (p.id) media.push({ id: p.id, kind: p.kind || 'image' });
+    if (p.id) media.push(Object.assign({ id: p.id, kind: p.kind || 'image' }, p.tag ? { tag: p.tag } : {}));
     else { const pid = 'ph_' + uid(); await saveMediaDoc(pid, p.data); media.push({ id: pid, kind: p.kind || 'image' }); }
   }
   t.media = media;
@@ -2245,6 +2247,7 @@ function renderCalls(){
         ${mediaStrip(c.media)}
         ${claimBlock('call', c)}
         ${nudgeBlock('call', c)}
+        ${procBlock('call', c)}
         ${presenceBlock('call', c)}
         ${finishBlock('call', c)}
         ${c.signId?`<div class="act-bar"><div class="act-btns"><button class="btn-tiny t-green" onclick="event.stopPropagation();openPhoto('${c.signId}')">חתימת לקוח${c.signName?`: ${esc(c.signName)}`:''}</button></div></div>`:(!READONLY&&USER?`<div class="act-bar"><div class="act-btns"><button class="btn-tiny" onclick="event.stopPropagation();openSignModal('call','${c.id}')">החתמת לקוח</button></div></div>`:'')}
@@ -2270,8 +2273,8 @@ function openCallForm(id){
   if (!guardEdit()) return;
   const c = id ? S.calls.find(x=>x.id===id) : null;
   const f = c || { customer:'', desc:'', phone:'', technician:'', urgency:'רגיל', status:'חדשה', notes:'' };
-  pendingPhotos = c ? (c.media||[]).map(m=>({ id: m.id, kind: m.kind })) : [];
-  window.MEDIA_MAX = 4;
+  pendingPhotos = c ? (c.media||[]).map(m=>({ id: m.id, kind: m.kind, tag: m.tag })) : [];
+  window.MEDIA_MAX = Math.max(4, pendingPhotos.length + 2);
   const known = !f.customer || siteList().includes(f.customer);
   modalShell(c?'עריכת קריאה':'קריאת שירות חדשה', `
     <label>לקוח / אתר *</label>
@@ -2291,6 +2294,18 @@ function openCallForm(id){
     </div>
     <label>תאריך מתוכנן לביצוע</label>
     <input type="date" id="cf_sched" value="${esc(f.schedDate||'')}">
+    <div class="form-2col">
+      <div><label>סוג עבודה</label>
+        <select id="cf_jobtype"><option value="">- לבחור -</option>${JOB_TYPES.map(j=>`<option${f.jobType===j?' selected':''}>${j}</option>`).join('')}</select></div>
+      <div><label>מי משלם</label>
+        <select id="cf_payer"><option value="">- לבחור -</option>${PAYERS.map(j=>`<option${f.payer===j?' selected':''}>${j}</option>`).join('')}</select></div>
+    </div>
+    <label>מערכות</label>
+    <div id="cf_systems" style="display:flex;flex-wrap:wrap;gap:6px">${SYSTEMS.map(sy=>`<label class="toggle-row" style="margin:0;border:1px solid #D5DCE4;border-radius:18px;padding:4px 10px"><input type="checkbox" value="${sy}"${(f.systems||[]).includes(sy)?' checked':''}> ${sy}</label>`).join('')}</div>
+    <div class="form-2col">
+      <div><label>איש קשר באתר</label><input id="cf_contact" value="${esc(f.contactName||'')}"></div>
+      <div><label>הצעת מחיר / הזמנה</label><input id="cf_quote" value="${esc(f.quoteRef||'')}"></div>
+    </div>
     ${(Array.isArray(f.crew)&&f.crew.length)?`<div class="settings-sub" style="margin-top:6px">עובדים נוספים ששובצו מהמשרד: ${esc(f.crew.join(', '))}</div>`:''}
     <label>סטטוס</label>
     <select id="cf_status">${CALL_STATUSES.map(s=>`<option${f.status===s?' selected':''}>${s}</option>`).join('')}</select>
@@ -2333,6 +2348,11 @@ async function saveCall(id){
   c.urgency = document.getElementById('cf_urg').value;
   c.status = document.getElementById('cf_status').value;
   c.schedDate = (document.getElementById('cf_sched')||{value:''}).value || '';
+  c.jobType = (document.getElementById('cf_jobtype')||{value:''}).value;
+  c.payer = (document.getElementById('cf_payer')||{value:''}).value;
+  c.systems = Array.from(document.querySelectorAll('#cf_systems input:checked')).map(i=>i.value);
+  c.contactName = (document.getElementById('cf_contact')||{value:''}).value.trim();
+  c.quoteRef = (document.getElementById('cf_quote')||{value:''}).value.trim();
   c.notes = document.getElementById('cf_notes').value.trim();
   const prevUpsC = c.upsell || '';
   c.upsell = (document.getElementById('tf_upsell')||{value:''}).value.trim();
@@ -2352,7 +2372,7 @@ async function saveCall(id){
   toastMsg('שומר…');
   const cMedia = [];
   for (const p of pendingPhotos){
-    if (p.id) cMedia.push({ id: p.id, kind: p.kind || 'image' });
+    if (p.id) cMedia.push(Object.assign({ id: p.id, kind: p.kind || 'image' }, p.tag ? { tag: p.tag } : {}));
     else { const pid = 'ph_' + uid(); await saveMediaDoc(pid, p.data); cMedia.push({ id: pid, kind: p.kind || 'image' }); }
   }
   c.media = cMedia;
@@ -3084,28 +3104,384 @@ function branchInfoHtml(b){
     <b>${esc(b.n)}</b>${b.h?` · ח.פ ${esc(b.h)}`:''}<br>
     ${b.a?`${esc(b.a)}<br>`:''}מנהל: ${esc(b.m||'—')}${b.p?` · <a href="tel:${esc(b.p)}">${esc(b.p)}</a>`:''}</div>`;
 }
-function openReportModal(kind, id, nextStatus){
-  const arr = kind === 'task' ? S.tasks : S.calls;
-  const x = arr.find(i=>i.id===id); if (!x) return;
-  modalShell('דיווח ביצוע', `
-    <div class="settings-sub" style="margin-bottom:10px"><b>${esc(kind==='task'?x.title:x.customer)}</b> - לפני הסגירה, כמה מילים על מה בוצע:</div>
-    <label>מה בוצע בפועל</label>
-    <textarea id="rp_text" rows="3" placeholder="לדוגמה: הותקנו נקודות בקומה 3, הוחלף גלאי, בוצעו בדיקות">${esc(x.report||'')}</textarea>
-    <label>כמות</label>
-    <textarea id="rp_qty" rows="2"  placeholder="12 נקודות / 3 מצלמות / יחידה 1">${esc(x.qty||'')}</textarea>
-    <label>מועד חזרה משוער (אם ממשיכים ביום אחר)</label>
-    <input id="rp_cont" type="date" value="${esc(x.contDate||'')}">
-    <label>חתימת לקוח (לא חובה)</label>
-    <input id="rp_signname" value="" placeholder="שם החותם" style="margin-bottom:8px">
-    <canvas id="rp_sign" width="640" height="240" style="width:100%;height:130px;border:1.5px dashed #1E4E79;border-radius:10px;background:#fff;touch-action:none"></canvas>
-    <div class="task-actions" style="margin-top:6px"><button class="btn-tiny" onclick="clearSign()">✕ ניקוי חתימה</button></div>
+/* ==================== נוהל עבודה בשטח VAS-OPS-01 ====================
+   סדר הפעולות באפליקציה תואם לנוהל:
+   אישור קבלת משימה -> הגעה לאתר + צילומי "לפני" -> ביצוע (דיווח חריגה לבן בכל שלב)
+   -> סיום: דיווח, בדיקות לפי מערכת, צילומי "אחרי", נתוני מערכת, חתימה
+   -> בדיקת המשרד (מאושר / הוחזר לטכנאי) -> חיוב.
+   שדות בנתונים: jobType, systems[], contactName, payer, quoteRef, ack{}, issues[], beforeAt/beforeSkip,
+   closeChecks{}, sysCfg, proc:1, review{status:'pending'|'returned'|'resubmitted'|'approved'}.
+   media[].tag: 'before' | 'after' | 'sysform'. */
+const JOB_TYPES = ['קריאת שירות / תקלה','התקנה קטנה','פרויקט ביצוע','פרויקט מפתח','תחזוקה ובדיקות'];
+const SYSTEMS = ['מצלמות','גילוי אש','בקרת כניסה','תקשורת','אזעקה'];
+const PAYERS = ['לקוח','חוזה / מנורה','אחריות'];
+const SYS_CHECKS = {
+  'מצלמות': ['תמונה מכל מצלמה ביום ובלילה','הקלטה פעילה ובדיקת השמעה','שעה ותאריך נכונים במקליט','צפייה מרחוק נבדקה (אם נדרשה)'],
+  'גילוי אש': ['רכזת בלי תקלות','בדיקת גלאי בכל אזור','חיוג למוקד הוחזר ואומת','נרשם ביומן הרכזת'],
+  'בקרת כניסה': ['פתיחה בכל אמצעי','נעילה חוזרת','לחצן יציאה ויציאת חירום','שחרור בגילוי אש (אם נדרש)'],
+  'תקשורת': ['בדיקת רציפות לכל נקודה','רשימת מספור נקודות מעודכנת','ארון מסודר, סגור ומתויג'],
+  'אזעקה': ['דריכה ופריקה','כל גלאי מזוהה בלוח','חיוג למוקד או לאפליקציה']
+};
+const GEN_CHECKS = ['כל הכבלים מתויגים בשני הקצוות','אזור העבודה נקי, הפסולת פונתה','חומר שנשאר הוחזר למחסן או דווח','הלקוח קיבל הדרכה קצרה (במערכת חדשה או שינוי)'];
+const SYSDATA_CHECKS = ['סיסמאות ברירת המחדל הוחלפו בכל הציוד','טופס נתוני מערכת מולא (מצורף צילום)','דף הסיסמאות נמסר לבן (לא בוואטסאפ)'];
+const ISSUE_KINDS = ['העבודה שונה ממה שנמסר','הלקוח מבקש עבודה נוספת','חסר חומר','אין גישה / הלקוח לא באתר','ציוד הלקוח לא תקין','נגרם נזק באתר','סכנה בטיחותית','אחר'];
+const OPS_MANAGER = 'בן בר-גיל';
+const PROC_START = '2026-12-10'; // פריטים מלפני כניסת הנוהל לא מסומנים כחסרים
+function procAckDue(x){ return !(x.ack && x.ack.by) && ((x.created||'') >= PROC_START || (!!x.schedDate && x.schedDate >= today())); }
+
+function procFinal(kind, x){ return kind==='task' ? ['בוצע','אושר'].includes(x.status) : x.status==='נסגרה'; }
+function procAssignee(kind, x){ return kind==='task' ? x.assignee : x.technician; }
+function procMine(kind, x){ const a = procAssignee(kind, x); return a === USER || (Array.isArray(x.crew) && x.crew.includes(USER)); }
+function procOpenIssues(x){ return (x.issues||[]).filter(i=>!i.res); }
+function procNeedsReview(x){ return !!x.proc && (!x.review || x.review.status !== 'approved'); }
+function procMediaCount(x, tag){ return (x.media||[]).filter(m=>m.tag===tag).length; }
+function procWa(name, text){
+  const m = S.team.find(tm => tm.name === name);
+  const phone = m && m.phone ? m.phone.replace(/\D/g, '') : '';
+  if (!phone) return false;
+  const intl = phone.startsWith('972') ? phone : '972' + phone.replace(/^0/, '');
+  window.open('https://wa.me/' + intl + '?text=' + encodeURIComponent(text), '_blank');
+  return true;
+}
+
+/* ---------- בלוק נוהל בכרטיס קריאה / משימה ---------- */
+function procBlock(kind, x){
+  let h = '';
+  const final = procFinal(kind, x);
+  const lbl = esc(kind==='task' ? x.title : x.customer);
+  // פרטי הקריאה לפי הנוהל
+  const meta = [x.jobType, (x.systems||[]).join(', '), x.contactName ? 'איש קשר: ' + x.contactName : '', x.payer ? 'משלם: ' + x.payer : '', x.quoteRef ? 'הצעה / הזמנה: ' + x.quoteRef : ''].filter(Boolean);
+  if (meta.length) h += `<div class="task-meta">${meta.map(m=>`<span>${esc(m)}</span>`).join('')}</div>`;
+  // 1. אישור קבלת משימה (נוהל 2 סעיף 5)
+  if (!final && procAssignee(kind, x)){
+    if (x.ack && x.ack.by) h += `<div class="task-meta"><span style="color:#2E7D4F;font-weight:700">${esc(x.ack.by)} אישר/ה קבלת המשימה · ${fmtDate(x.ack.d)} ${esc(x.ack.t||'')}</span></div>`;
+    else if (!procAckDue(x)) {}
+    else if (!READONLY && USER && procAssignee(kind, x) === USER) h += `<div class="req-banner" style="border-color:#1E4E79;background:#EEF3F9;color:#1E4E79">יש לקרוא את המשימה ולאשר קבלה עד 16:00 ביום שלפני. שאלות סוגרים מול בן לפני היציאה.<div class="act-btns" style="margin-top:7px"><button class="btn-tiny ok" onclick="event.stopPropagation();procAck('${kind}','${x.id}')">קראתי ומאשר/ת</button></div></div>`;
+    else if (isAdmin()) h += `<div class="task-meta"><span style="color:#A15C07;font-weight:700">הטכנאי עוד לא אישר קבלת המשימה</span></div>`;
+  }
+  // 2. צילומי "לפני"
+  if (x.beforeAt) h += `<div class="task-meta"><span>תיעוד לפני: ${procMediaCount(x,'before')} תמונות${x.beforeNote?' · '+esc(x.beforeNote):''}</span></div>`;
+  else if (x.beforeSkip) h += `<div class="task-meta"><span style="color:#A15C07">תיעוד לפני: דולג (${esc(x.beforeSkip.by)})</span></div>`;
+  // 3. חריגות (נוהל 3 סעיף 6, נוהל 8)
+  const open = procOpenIssues(x);
+  (x.issues||[]).forEach(i => {
+    const resolved = !!i.res;
+    h += `<div class="req-banner" style="border-color:${resolved?'#C9D3DE':'#B42318'};background:${resolved?'#F7F8FA':'#FDF3F2'};color:${resolved?'#4B5563':'#8A1C12'}">
+      <b>חריגה: ${esc(i.kind)}</b> · ${esc(i.by)} · ${fmtDate(i.d)} ${esc(i.t||'')}<br>${esc(i.text||'')}
+      ${resolved ? `<br><span style="font-weight:700">טופל ע"י ${esc(i.res.by)}: ${esc(i.res.note||'')}</span>` : (isAdmin()&&!READONLY ? `<div class="act-btns" style="margin-top:7px"><button class="btn-tiny" onclick="event.stopPropagation();procResolveIssue('${kind}','${x.id}','${i.id}')">הנחיה / טופל</button></div>` : '<br><span style="font-weight:700">ממתין להנחיה של בן</span>')}
+    </div>`;
+  });
+  if (!final && !READONLY && USER && (procMine(kind, x) || isAdmin()))
+    h += `<div class="act-bar"><div class="act-btns"><button class="btn-tiny t-red" onclick="event.stopPropagation();openIssueModal('${kind}','${x.id}')">עצירה ודיווח חריגה לבן</button>${(!x.beforeAt && !x.beforeSkip)?`<button class="btn-tiny" onclick="event.stopPropagation();openBeforeModal('${kind}','${x.id}')">צילומי לפני</button>`:''}</div></div>`;
+  // 4. בדיקת משרד (נוהל 7)
+  if (final && x.proc){
+    const r = x.review || { status:'pending' };
+    if (r.status === 'returned'){
+      h += `<div class="req-banner" style="border-color:#B42318;background:#FDF3F2;color:#8A1C12"><b>הוחזר מהמשרד לתיקון</b> · ${esc(r.by||'')} · ${fmtDate(r.d||'')}<br>${esc(r.note||'')}
+        ${(!READONLY && USER && (procMine(kind, x) || isAdmin())) ? `<div class="act-btns" style="margin-top:7px"><button class="btn-tiny ok" onclick="event.stopPropagation();openCloseModal('${kind}','${x.id}','${kind==='task'?'בוצע':'נסגרה'}',true)">תיקון ושליחה חוזרת</button></div>` : ''}</div>`;
+    } else if (r.status === 'approved'){
+      h += `<div class="task-notes" style="background:#EFF7F0;color:#24663F;font-weight:700">נבדק ואושר במשרד · ${esc(r.by||'')} · ${fmtDate(r.d||'')}</div>`;
+    } else {
+      h += `<div class="task-notes" style="background:#EEF3F9;color:#1E4E79;font-weight:700">${r.status==='resubmitted'?'נשלח שוב לבדיקה':'ממתין לבדיקת המשרד'} · צילומי אחרי: ${procMediaCount(x,'after')} · ${x.signId?'נחתם':(x.signMsg?'אישור לקוח בהודעה':'בלי חתימה')}</div>`;
+    }
+  }
+  return h;
+}
+
+function procAck(kind, id){
+  if (!guardEdit()) return;
+  const x = _find(kind, id); if (!x) return;
+  x.ack = { by: USER, d: today(), t: nowTime() };
+  x.updatedBy = USER; x.updatedAt = today();
+  pushLog('אישר/ה קבלת משימה: ' + (kind==='task'?x.title:x.customer));
+  persist(); render(); toastMsg('אושר. בהצלחה מחר');
+}
+
+/* ---------- העלאת תמונות לחלונות הנוהל (נפרד מטופס העריכה) ---------- */
+let PROC_PH = { before:[], after:[], sysform:[] };
+function procPhotosHtml(tag, max){
+  return `<div class="photo-row" id="pp_${tag}"></div><input id="pp_in_${tag}" type="file" accept="image/*" capture="environment" style="display:none" onchange="procAddPhoto('${tag}',this,${max||8})">`;
+}
+function procRenderPhotos(tag){
+  const el = document.getElementById('pp_' + tag); if (!el) return;
+  el.innerHTML = PROC_PH[tag].map((p,i)=>`<div class="photo-thumb"><img src="${p.data}" alt=""><button onclick="PROC_PH['${tag}'].splice(${i},1);procRenderPhotos('${tag}')">✕</button></div>`).join('')
+    + `<button class="photo-add" onclick="document.getElementById('pp_in_${tag}').click()"><div style="font-size:10px;font-weight:700">צילום</div></button>`;
+}
+async function procAddPhoto(tag, input, max){
+  const file = input.files && input.files[0]; if (!file) return;
+  if (PROC_PH[tag].length >= max){ toastMsg('עד ' + max + ' תמונות'); input.value=''; return; }
+  try { PROC_PH[tag].push({ data: await compressImage(file) }); procRenderPhotos(tag); } catch(e){ toastMsg('שגיאה בטעינת התמונה'); }
+  input.value = '';
+}
+async function procSavePhotos(tag){
+  const out = [];
+  for (const p of PROC_PH[tag]){ const pid = 'ph_' + uid(); await saveMediaDoc(pid, p.data); out.push({ id: pid, kind:'image', tag }); }
+  return out;
+}
+
+/* ---------- צילומי "לפני" (נוהל 3 סעיף 3) ---------- */
+function openBeforeModal(kind, id){
+  if (!guardEdit()) return;
+  const x = _find(kind, id); if (!x) return;
+  PROC_PH.before = [];
+  modalShell('תיעוד לפני תחילת העבודה', `
+    <div class="settings-sub" style="margin-bottom:10px"><b>${esc(kind==='task'?x.title:x.customer)}</b><br>מצלמים את אזור העבודה, הציוד הקיים וכל נזק שכבר קיים בתקרה, בקירות או בציוד. התיעוד הזה מגן עלינו מטענות.</div>
+    <label>תמונות לפני</label>
+    ${procPhotosHtml('before', 6)}
+    <label>נזקים או ליקויים קיימים (אם יש)</label>
+    <textarea id="pb_note" rows="2" placeholder="לדוגמה: אריח תקרה שבור ליד הארון, מצלמה 3 הייתה מנותקת"></textarea>
     <div class="form-actions">
-      <button class="btn-secondary" onclick="applyReport('${kind}','${id}','${esc(nextStatus)}',true)">דילוג</button>
-      <button class="btn-secondary" style="background:#F2F4F7;color:#5B6B82;font-weight: 700" onclick="applyReport('${kind}','${id}','המשך טיפול',false)">המשך טיפול</button>
-      <button class="btn-primary" style="background:#2E7D4F" onclick="applyReport('${kind}','${id}','${esc(nextStatus)}',false)">סיום עבודה - לחיוב</button>
+      <button class="btn-secondary" onclick="saveBefore('${kind}','${id}',true)">אין מה לצלם</button>
+      <button class="btn-primary" onclick="saveBefore('${kind}','${id}',false)">שמירה</button>
     </div>`);
+  procRenderPhotos('before');
+}
+async function saveBefore(kind, id, skip){
+  const note = (document.getElementById('pb_note')||{value:''}).value.trim();
+  if (!skip && !PROC_PH.before.length){ toastMsg('צריך לפחות תמונה אחת, או "אין מה לצלם"'); return; }
+  toastMsg('שומר…');
+  const media = skip ? [] : await procSavePhotos('before');
+  const x = _find(kind, id); if (!x) return;
+  if (skip){ x.beforeSkip = { by: USER, d: today(), t: nowTime() }; }
+  else { x.media = (x.media||[]).concat(media); x.beforeAt = today(); x.beforeBy = USER; }
+  if (note) x.beforeNote = note;
+  x.updatedBy = USER; x.updatedAt = today();
+  pushLog('תיעוד לפני' + (skip?' (דולג)':'') + ': ' + (kind==='task'?x.title:x.customer));
+  PROC_PH.before = [];
+  await persist(); closeModal(); render(); toastMsg(skip ? 'נרשם' : 'התיעוד נשמר');
+}
+
+/* ---------- דיווח חריגה (נוהל 3 סעיף 6, נוהל 4 סעיף 6, נוהל 8) ---------- */
+function openIssueModal(kind, id){
+  if (!guardEdit()) return;
+  const x = _find(kind, id); if (!x) return;
+  modalShell('עצירה ודיווח חריגה', `
+    <div class="settings-sub" style="margin-bottom:10px"><b>${esc(kind==='task'?x.title:x.customer)}</b><br>עוצרים, מצלמים ומדווחים לבן. ממתינים להנחיה לפני שממשיכים. לא מבצעים עבודה נוספת ולא מתחייבים ללקוח למחיר או פיצוי.</div>
+    <label>מה קרה</label>
+    <select id="is_kind">${ISSUE_KINDS.map(k=>`<option>${k}</option>`).join('')}</select>
+    <label>פירוט</label>
+    <textarea id="is_text" rows="3" placeholder="מה בדיוק, מה חסר, מה הלקוח ביקש"></textarea>
+    <div class="form-actions"><button class="btn-primary" style="background:#B42318" onclick="saveIssue('${kind}','${id}')">שליחה לבן</button></div>`);
+}
+async function saveIssue(kind, id){
+  const k = document.getElementById('is_kind').value;
+  const text = document.getElementById('is_text').value.trim();
+  if (!text){ toastMsg('חסר פירוט'); return; }
+  const x = _find(kind, id); if (!x) return;
+  x.issues = x.issues || [];
+  x.issues.push({ id: uid(), by: USER, d: today(), t: nowTime(), kind: k, text, res: null });
+  x.updatedBy = USER; x.updatedAt = today();
+  pushLog('חריגה (' + k + '): ' + (kind==='task'?x.title:x.customer));
+  await persist(); closeModal(); render();
+  const sent = procWa(OPS_MANAGER, 'חריגה באתר - VAS\n' + (kind==='task'?x.title:x.customer) + '\n' + k + ': ' + text + '\nמדווח: ' + USER);
+  toastMsg(sent ? 'נשלח לבן. ממתינים להנחיה' : 'החריגה נרשמה. התקשרו לבן');
+}
+function procResolveIssue(kind, id, iid){
+  if (!isAdmin()) return;
+  const x = _find(kind, id); if (!x) return;
+  const i = (x.issues||[]).find(z=>z.id===iid); if (!i) return;
+  const note = prompt('ההנחיה / איך טופל:', ''); if (note === null) return;
+  i.res = { by: USER, d: today(), t: nowTime(), note: note.trim() };
+  x.updatedBy = USER; x.updatedAt = today();
+  pushLog('טיפל בחריגה: ' + (kind==='task'?x.title:x.customer));
+  persist(); render(); toastMsg('נרשם');
+}
+
+/* ---------- סיום עבודה (נוהל 5) ---------- */
+function procCheckRow(group, label, on){
+  return `<label class="toggle-row" style="margin:4px 0;font-weight:500"><input type="checkbox" data-pc="${esc(group)}" value="${esc(label)}"${on?' checked':''}> ${esc(label)}</label>`;
+}
+function procSysChecksHtml(systems, prev){
+  if (!systems.length) return '<div class="settings-sub">בחרו למעלה את המערכות שעליהן עבדתם</div>';
+  return systems.map(s=>`<div style="margin:8px 0 2px;font-weight:700;color:#1E4E79">${esc(s)}</div>` + (SYS_CHECKS[s]||[]).map(c=>procCheckRow(s, c, prev[s+'|'+c])).join('')).join('');
+}
+function procRedrawSysChecks(){
+  const sys = Array.from(document.querySelectorAll('#pc_sys input:checked')).map(i=>i.value);
+  const prev = {}; document.querySelectorAll('#pc_syschecks input[data-pc]').forEach(i=>{ if (i.checked) prev[i.dataset.pc+'|'+i.value] = true; });
+  document.getElementById('pc_syschecks').innerHTML = procSysChecksHtml(sys, prev);
+}
+function openReportModal(kind, id, nextStatus){ openCloseModal(kind, id, nextStatus, false); }
+function openCloseModal(kind, id, nextStatus, resubmit){
+  if (!guardEdit()) return;
+  const x = _find(kind, id); if (!x) return;
+  PROC_PH.after = []; PROC_PH.sysform = [];
+  const prev = x.closeChecks || {};
+  const systems = (x.systems||[]).slice();
+  const hasAfter = procMediaCount(x,'after'), hasForm = procMediaCount(x,'sysform');
+  modalShell(resubmit ? 'תיקון ושליחה חוזרת לבדיקה' : 'סיום עבודה', `
+    <div class="settings-sub" style="margin-bottom:10px"><b>${esc(kind==='task'?x.title:x.customer)}</b> · לפי נוהל סיום עבודה. לא יוצאים מהאתר כשהמערכת במצב לא ידוע.</div>
+    ${resubmit && x.review && x.review.note ? `<div class="req-banner" style="border-color:#B42318;background:#FDF3F2;color:#8A1C12">מה ביקשו לתקן: ${esc(x.review.note)}</div>` : ''}
+    <label>1. מה בוצע בפועל *</label>
+    <textarea id="rp_text" rows="3" placeholder="לדוגמה: הותקנו 4 מצלמות בחניון, הוחלף גלאי בקומה 2">${esc(x.report||'')}</textarea>
+    <label>כמויות *</label>
+    <textarea id="rp_qty" rows="2" placeholder="12 נקודות · 4 מצלמות · 40 מ׳ כבל">${esc(x.qty||'')}</textarea>
+    <label>2. מערכות שעבדתם עליהן *</label>
+    <div id="pc_sys" style="display:flex;flex-wrap:wrap;gap:6px">${SYSTEMS.map(s=>`<label class="toggle-row" style="margin:0;border:1px solid #D5DCE4;border-radius:18px;padding:4px 10px"><input type="checkbox" value="${s}"${systems.includes(s)?' checked':''} onchange="procRedrawSysChecks()"> ${s}</label>`).join('')}</div>
+    <label>3. בדיקות לפני יציאה * <span style="font-weight:400;color:#6B7080">(סמנו כל בדיקה שבוצעה)</span></label>
+    <div id="pc_syschecks">${procSysChecksHtml(systems, prev)}</div>
+    <div style="margin:10px 0 2px;font-weight:700;color:#1E4E79">כללי</div>
+    <div id="pc_gen">${GEN_CHECKS.map(c=>procCheckRow('gen', c, prev['gen|'+c])).join('')}</div>
+    <label>4. צילומי "אחרי" * ${hasAfter?`<span style="font-weight:400;color:#2E7D4F">(כבר צורפו ${hasAfter})</span>`:''}</label>
+    <div class="settings-sub">כל מה שהותקן, צילום מסך מהמערכת, ארון ותיוג.</div>
+    ${procPhotosHtml('after', 10)}
+    <label>5. האם הוגדר ציוד או שונו הגדרות? *</label>
+    <select id="pc_cfg" onchange="document.getElementById('pc_cfgbox').style.display=this.value==='yes'?'':'none'">
+      <option value="">- לבחור -</option>
+      <option value="yes"${x.sysCfg==='yes'?' selected':''}>כן, הוגדר ציוד</option>
+      <option value="no"${x.sysCfg==='no'?' selected':''}>לא, עבודת ביצוע / תיקון בלבד</option>
+    </select>
+    <div id="pc_cfgbox" style="${x.sysCfg==='yes'?'':'display:none'}">
+      ${SYSDATA_CHECKS.map(c=>procCheckRow('cfg', c, prev['cfg|'+c])).join('')}
+      <div class="settings-sub">צילום של טופס נתוני המערכת מהפנקס (בלי דף הסיסמאות) ${hasForm?`· כבר צורפו ${hasForm}`:''}</div>
+      ${procPhotosHtml('sysform', 4)}
+    </div>
+    <label>6. חתימת לקוח *</label>
+    <input id="rp_signname" value="${esc(x.signName||'')}" placeholder="שם החותם" style="margin-bottom:8px">
+    ${x.signId ? `<div class="settings-sub" style="color:#2E7D4F;font-weight:700">כבר נחתם. אפשר לחתום שוב כדי להחליף.</div>` : ''}
+    <canvas id="rp_sign" width="640" height="240" style="width:100%;height:130px;border:1.5px dashed #1E4E79;border-radius:10px;background:#fff;touch-action:none"></canvas>
+    <div class="task-actions" style="margin-top:6px"><button class="btn-tiny" onclick="clearSign()">ניקוי חתימה</button></div>
+    <label class="toggle-row" style="font-weight:500"><input type="checkbox" id="pc_signmsg"${x.signMsg?' checked':''}> איש הקשר לא באתר. קיבלתי ממנו אישור בהודעה (רשמו את שמו למעלה)</label>
+    <label>7. אם העבודה לא הושלמה: מה נשאר ולמה</label>
+    <textarea id="pc_open" rows="2" placeholder="לדוגמה: חסר מקליט, הלקוח יתאם גישה לחדר החשמל">${esc(x.openReason||'')}</textarea>
+    <label>מועד חזרה משוער</label>
+    <input id="rp_cont" type="date" value="${esc(x.contDate||'')}">
+    <div class="form-actions" style="flex-wrap:wrap">
+      ${isAdmin()&&!resubmit?`<button class="btn-secondary" onclick="applyReport('${kind}','${id}','${esc(nextStatus)}',true)">סגירה מנהלית</button>`:''}
+      <button class="btn-secondary" style="background:#F2F4F7;color:#5B6B82;font-weight:700" onclick="applyReport('${kind}','${id}','המשך טיפול',false)">לא הושלם - המשך טיפול</button>
+      <button class="btn-primary" style="background:#2E7D4F" onclick="applyReport('${kind}','${id}','${esc(nextStatus)}',false)">${resubmit?'שליחה חוזרת לבדיקה':'סיום עבודה - לבדיקת המשרד'}</button>
+    </div>`);
+  procRenderPhotos('after'); procRenderPhotos('sysform');
   initSignPad();
 }
+function procReadClose(){
+  const checks = {};
+  document.querySelectorAll('#modalRoot input[data-pc]').forEach(i=>{ if (i.checked) checks[i.dataset.pc + '|' + i.value] = true; });
+  const systems = Array.from(document.querySelectorAll('#pc_sys input:checked')).map(i=>i.value);
+  return { checks, systems, cfg: (document.getElementById('pc_cfg')||{value:''}).value,
+    signName: (document.getElementById('rp_signname')||{value:''}).value.trim(),
+    signMsg: !!(document.getElementById('pc_signmsg')||{}).checked,
+    openReason: (document.getElementById('pc_open')||{value:''}).value.trim() };
+}
+/* בדיקת שלמות לפני סגירה - מחזיר את מה שחסר */
+function procMissing(x, f, report, qty){
+  const miss = [];
+  if (!report) miss.push('מה בוצע');
+  if (!qty) miss.push('כמויות');
+  if (!f.systems.length) miss.push('מערכות שעבדתם עליהן');
+  f.systems.forEach(s => (SYS_CHECKS[s]||[]).forEach(c => { if (!f.checks[s+'|'+c]) miss.push('בדיקה: ' + s + ' - ' + c); }));
+  GEN_CHECKS.forEach(c => { if (!f.checks['gen|'+c]) miss.push(c); });
+  if (!PROC_PH.after.length && !procMediaCount(x,'after')) miss.push('צילומי אחרי');
+  if (!f.cfg) miss.push('האם הוגדר ציוד');
+  if (f.cfg === 'yes'){
+    SYSDATA_CHECKS.forEach(c => { if (!f.checks['cfg|'+c]) miss.push(c); });
+    if (!PROC_PH.sysform.length && !procMediaCount(x,'sysform')) miss.push('צילום טופס נתוני מערכת');
+  }
+  if (!signDirty && !x.signId && !(f.signMsg && f.signName)) miss.push('חתימת לקוח או אישור בהודעה עם שם');
+  return miss;
+}
+async function applyReport(kind, id, nextStatus, skip){
+  const find0 = () => (kind === 'task' ? S.tasks : S.calls).find(i=>i.id===id);
+  const x0 = find0(); if (!x0) return;
+  const closing = (kind==='task' && nextStatus==='בוצע') || (kind==='call' && nextStatus==='נסגרה');
+  const pre = {};
+  let f = null;
+  if (!skip){
+    pre.report = (document.getElementById('rp_text')||{value:''}).value.trim();
+    pre.qty = (document.getElementById('rp_qty')||{value:''}).value.trim();
+    f = procReadClose();
+    if (closing){
+      const miss = procMissing(x0, f, pre.report, pre.qty);
+      if (miss.length){ toastMsg('חסר: ' + miss.slice(0,3).join(' · ') + (miss.length>3?' ועוד ' + (miss.length-3):'')); return; }
+    } else if (nextStatus === 'המשך טיפול' && !f.openReason){ toastMsg('רשמו מה נשאר ולמה'); return; }
+    toastMsg('שומר…');
+    const cv = document.getElementById('rp_sign');
+    if (cv && cv.getContext && signDirty){
+      try {
+        const sid = 'sg_' + uid();
+        await savePhotoDoc(sid, cv.toDataURL('image/png'));
+        pre.signId = sid;
+        pushLog('החתים לקוח' + (f.signName ? ' (' + f.signName + ')' : '') + ': ' + (kind==='task'?x0.title:x0.customer));
+      } catch(e){ toastMsg('שגיאה בשמירת החתימה'); return; }
+    }
+    if (f.signName) pre.signName = f.signName;
+    pre.signMsg = f.signMsg && !pre.signId && !x0.signId;
+    pre.closeChecks = f.checks; pre.systems = f.systems; pre.sysCfg = f.cfg; pre.openReason = f.openReason;
+    pre.newMedia = (await procSavePhotos('after')).concat(await procSavePhotos('sysform'));
+  }
+  const cdEl = document.getElementById('rp_cont');
+  const contVal = cdEl ? cdEl.value : '';
+  const lastMine0 = (x0.presence||[]).slice().reverse().find(p=>p.by===USER);
+  let autoOut = null;
+  if (closing && lastMine0 && lastMine0.type==='in'){
+    const pos = await getPos();
+    autoOut = Object.assign({ by: USER, type:'out', d: today(), t: nowTime(), auto:true, noGps: !pos }, pos || {});
+  }
+  const x = find0(); if (!x) return;
+  const newMedia = pre.newMedia || []; delete pre.newMedia;
+  if (newMedia.length) x.media = (x.media||[]).concat(newMedia);
+  Object.assign(x, pre);
+  if (autoOut){ x.presence = x.presence || []; const lm = x.presence.slice().reverse().find(p=>p.by===USER); if (lm && lm.type==='in') x.presence.push(autoOut); }
+  const wasReturned = x.review && x.review.status === 'returned';
+  x.status = nextStatus;
+  x.nudge = null;
+  x.contDate = (nextStatus === 'המשך טיפול' && cdEl) ? contVal : '';
+  x.updatedBy = USER; x.updatedAt = today();
+  if (closing && !skip){
+    x.proc = 1;
+    x.review = { status: wasReturned ? 'resubmitted' : 'pending', by: USER, d: today(), t: nowTime(), note: wasReturned ? (x.review.note||'') : '' };
+  }
+  if (kind === 'task'){
+    if (x.status === 'אושר' || x.status === 'בוצע'){ if (x.status === 'אושר' || !x.closedBy){ x.closedBy = USER; x.closedAt = today(); x.closedTime = nowTime(); } } else { x.closedBy = ''; x.closedAt = ''; x.closedTime = ''; }
+  } else {
+    if (x.status === 'נסגרה'){ if (!wasReturned || !x.closedBy){ x.closedBy = USER; x.closedAt = today(); x.closedTime = nowTime(); } } else { x.closedBy = ''; x.closedAt = ''; x.closedTime = ''; }
+  }
+  PROC_PH.after = []; PROC_PH.sysform = [];
+  pushLog('עדכן סטטוס "' + (kind==='task'?x.title:x.customer) + '" ל-' + nextStatus + (x.report && !skip ? ' · דיווח: ' + x.report.slice(0,60) : ''));
+  closeModal(); await persist(); render();
+  if (closing && !skip){
+    toastMsg(wasReturned ? 'נשלח שוב לבדיקת המשרד' : 'העבודה הסתיימה ועברה לבדיקת המשרד');
+    // נוהל 5 סעיף 5: יומן עבודה באותו יום
+    const hasLog = (typeof WLOGS !== 'undefined' ? WLOGS : []).some(l => l && l.date === today() && ((l.crew||[]).some(c=>c && c.name===USER) || l.by===USER || l.createdBy===USER));
+    if (!hasLog && !wasReturned) setTimeout(()=>{ if (confirm('עוד לא מילאת יומן עבודה היום. לפתוח עכשיו?')) openWlogForm(); }, 400);
+  } else toastMsg(closing ? 'נסגר' : 'סטטוס עודכן: ' + nextStatus);
+}
+
+/* ---------- בדיקת המשרד באפליקציה (למנהלים) ---------- */
+function procReviewSet(kind, id, status){
+  if (!isAdmin()){ toastMsg('למנהלים בלבד'); return; }
+  const x = _find(kind, id); if (!x) return;
+  let note = '';
+  if (status === 'returned'){ note = prompt('מה צריך להשלים או לתקן? (יופיע אצל הטכנאי)', ''); if (note === null) return; note = note.trim(); if (!note){ toastMsg('צריך לכתוב מה לתקן'); return; } }
+  x.review = { status, by: USER, d: today(), t: nowTime(), note };
+  x.updatedBy = USER; x.updatedAt = today();
+  pushLog((status==='approved'?'אישר לחיוב':'החזיר לטכנאי') + ': ' + (kind==='task'?x.title:x.customer) + (note?' · ' + note:''));
+  persist(); render();
+  if (status === 'returned'){ procWa(procAssignee(kind, x), 'VAS - הוחזר לתיקון\n' + (kind==='task'?x.title:x.customer) + '\n' + note); }
+  toastMsg(status==='approved' ? 'אושר ועבר לחיוב' : 'הוחזר לטכנאי');
+}
+
+/* ---------- כרטיס בית: מה מחכה לפי הנוהל ---------- */
+function procHomeCard(){
+  if (!USER || READONLY) return '';
+  const all = [...S.tasks.map(t=>({kind:'task', x:t, label: projName(t.projectId) + ' - ' + t.title})), ...S.calls.map(c=>({kind:'call', x:c, label: c.customer + ' - ' + (c.desc||'')}))];
+  const tom = addDays(today(), 1);
+  const rows = [];
+  all.forEach(r => {
+    const x = r.x, k = r.kind, fin = procFinal(k, x);
+    if (procMine(k, x) && fin && x.proc && x.review && x.review.status === 'returned') rows.push({ r, why: 'הוחזר לתיקון: ' + (x.review.note||''), c:'#B42318' });
+    if (procAssignee(k, x) === USER && !fin && procAckDue(x) && (!x.schedDate || x.schedDate <= tom)) rows.push({ r, why: 'לאשר קבלת משימה', c:'#1E4E79' });
+    if (isAdmin()){
+      procOpenIssues(x).forEach(i => rows.push({ r, why: 'חריגה: ' + i.kind + ' (' + i.by + ')', c:'#B42318' }));
+      if (fin && procNeedsReview(x) && x.review && x.review.status !== 'returned') rows.push({ r, why: 'לבדיקת המשרד', c:'#A15C07' });
+    }
+  });
+  if (!rows.length) return '';
+  return `<div class="card"><div class="card-title">לפי הנוהל - מחכה לטיפול (${rows.length})</div>` + rows.slice(0,10).map(o=>`
+    <div class="mini-task" onclick="goTab('${o.r.kind==='task'?'tasks':'calls'}')"><span class="dot" style="background:${o.c}"></span>
+    <div><div class="mini-task-title">${esc(o.r.label)}</div><div class="mini-task-sub" style="color:${o.c}">${esc(o.why)}</div></div></div>`).join('')
+    + (rows.length>10?`<div class="settings-sub" style="text-align:center;margin-top:4px">ועוד ${rows.length-10}…</div>`:'') + `</div>`;
+}
+
 function openSignModal(kind, id){
   if (!guardEdit()) return;
   const arr = kind === 'task' ? S.tasks : S.calls;
@@ -3160,50 +3536,6 @@ function clearSign(){
   cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
   signDirty = false;
 }
-async function applyReport(kind, id, nextStatus, skip){
-  const find0 = () => (kind === 'task' ? S.tasks : S.calls).find(i=>i.id===id);
-  const x0 = find0(); if (!x0) return;
-  // קודם אוספים הכול (טקסט, חתימה, מיקום) — ורק אחרי כל ההמתנות מאתרים את הפריט מחדש ב-S,
-  // כי בזמן ההמתנה ייתכן שהגיע עדכון מהשרת שהחליף את S, ושינוי על האובייקט הישן היה הולך לאיבוד
-  const pre = {};
-  if (!skip){
-    pre.report = (document.getElementById('rp_text')||{value:''}).value.trim();
-    pre.qty = (document.getElementById('rp_qty')||{value:''}).value.trim();
-    const cv = document.getElementById('rp_sign');
-    if (cv && cv.getContext && signDirty){
-      try {
-        const sid = 'sg_' + uid();
-        await savePhotoDoc(sid, cv.toDataURL('image/png'));
-        pre.signId = sid;
-        pre.signName = (document.getElementById('rp_signname')||{value:''}).value.trim();
-        pushLog('החתים לקוח' + (pre.signName ? ' (' + pre.signName + ')' : '') + ': ' + (kind==='task'?x0.title:x0.customer));
-      } catch(e){ toastMsg('שגיאה בשמירת החתימה'); }
-    }
-  }
-  const cdEl = document.getElementById('rp_cont');
-  const contVal = cdEl ? cdEl.value : '';
-  const closing = (kind==='task' && nextStatus==='בוצע') || (kind==='call' && nextStatus==='נסגרה');
-  const lastMine0 = (x0.presence||[]).slice().reverse().find(p=>p.by===USER);
-  let autoOut = null;
-  if (closing && lastMine0 && lastMine0.type==='in'){
-    const pos = await getPos();
-    autoOut = Object.assign({ by: USER, type:'out', d: today(), t: nowTime(), auto:true, noGps: !pos }, pos || {});
-  }
-  const x = find0(); if (!x) return;
-  Object.assign(x, pre);
-  if (autoOut){ x.presence = x.presence || []; const lm = x.presence.slice().reverse().find(p=>p.by===USER); if (lm && lm.type==='in') x.presence.push(autoOut); }
-  x.status = nextStatus;
-  x.nudge = null;
-  x.contDate = (nextStatus === 'המשך טיפול' && cdEl) ? contVal : '';
-  x.updatedBy = USER; x.updatedAt = today();
-  if (kind === 'task'){
-    if (x.status === 'אושר' || x.status === 'בוצע'){ if (x.status === 'אושר' || !x.closedBy){ x.closedBy = USER; x.closedAt = today(); x.closedTime = nowTime(); } } else { x.closedBy = ''; x.closedAt = ''; x.closedTime = ''; }
-  } else {
-    if (x.status === 'נסגרה'){ x.closedBy = USER; x.closedAt = today(); x.closedTime = nowTime(); } else { x.closedBy = ''; x.closedAt = ''; x.closedTime = ''; }
-  }
-  pushLog('עדכן סטטוס "' + (kind==='task'?x.title:x.customer) + '" ל-' + nextStatus + (x.report && !skip ? ' · דיווח: ' + x.report.slice(0,60) : ''));
-  closeModal(); persist(); render(); toastMsg(closing ? 'העבודה הסתיימה ועברה לחיוב' : 'סטטוס עודכן: ' + nextStatus);
-}
 const SLA_HOURS = { 'דחוף': 2, 'גבוה': 8, 'רגיל': 24, 'נמוך': 48 };
 function minutesSince(d, t){
   if (!d) return null;
@@ -3237,8 +3569,8 @@ function slaBadge(c){
 function finishBlock(kind, x){
   if (READONLY || !USER) return '';
   const final = kind==='task' ? ['בוצע','אושר'].includes(x.status) : x.status==='נסגרה';
-  if (final) return `<div class="task-notes" style="background:#EFF7F0;color:#24663F;font-weight:700">העבודה הסתיימה${x.closedBy||x.updatedBy?' · '+esc(x.closedBy||x.updatedBy):''}${x.closedAt||x.updatedAt?' · '+fmtDate(x.closedAt||x.updatedAt):''}${x.closedTime?' '+esc(x.closedTime):''}${x.billing?'':' - ממתין לחיוב '}</div>`;
-  return `<div class="act-bar"><div class="act-btns"><button class="btn-tiny t-go" onclick="event.stopPropagation();finishWork('${kind}','${x.id}')">סיימתי - להעביר לחיוב</button></div></div>`;
+  if (final) return `<div class="task-notes" style="background:#EFF7F0;color:#24663F;font-weight:700">העבודה הסתיימה${x.closedBy||x.updatedBy?' · '+esc(x.closedBy||x.updatedBy):''}${x.closedAt||x.updatedAt?' · '+fmtDate(x.closedAt||x.updatedAt):''}${x.closedTime?' '+esc(x.closedTime):''}${x.billing?'':(procNeedsReview(x)?'':' - ממתין לחיוב ')}</div>`;
+  return `<div class="act-bar"><div class="act-btns"><button class="btn-tiny t-go" onclick="event.stopPropagation();finishWork('${kind}','${x.id}')">סיום עבודה</button></div></div>`;
 }
 function finishWork(kind, id){
   if (!guardEdit()) return;
@@ -3284,7 +3616,7 @@ async function markPresence(kind, id){
     pushLog('▶ יום עבודה התחיל אוטומטית בהגעה לאתר'); persist();
   }
   render();
-  if (type === 'in') toastMsg('ההגעה נרשמה ');
+  if (type === 'in'){ toastMsg('ההגעה נרשמה '); const xb = _find(kind, id); if (xb && !xb.beforeAt && !xb.beforeSkip) setTimeout(()=>openBeforeModal(kind, id), 300); }
   else { const d = presenceDur(x.presence, USER); toastMsg('הסיום נרשם ' + (d ? ' · ' + fmtDur(d) + ' שעות באתר' : '')); }
 }
 /* זמן עבודה של עובד על משימה/קריאה - זוגות הגעה→סיום */
@@ -3572,6 +3904,12 @@ function ackNudge(kind, id){
 function billingBlock(kind, x){
   const final = kind === 'task' ? ['בוצע','אושר'].includes(x.status) : x.status === 'נסגרה';
   if (!final) return '';
+  if (!x.billing && procNeedsReview(x)){
+    // נוהל 7: לא עובר לחיוב לפני בדיקת המשרד
+    if (!isAdmin() || READONLY) return '';
+    const st = (x.review||{}).status;
+    return `<div class="act-bar"><div class="act-label" style="color:#A15C07">${st==='returned'?'הוחזר לטכנאי':'בדיקת משרד לפני חיוב'}</div><div class="act-btns">${st!=='returned'?`<button class="btn-tiny ok" onclick="event.stopPropagation();procReviewSet('${kind}','${x.id}','approved')">מאושר לחיוב</button><button class="btn-tiny t-red" onclick="event.stopPropagation();procReviewSet('${kind}','${x.id}','returned')">החזרה לטכנאי</button>`:''}</div></div>`;
+  }
   if (x.billing){
     return x.billing.state === 'billed'
       ? `<div class="act-bar"><div class="act-label" style="color:#2E7D4F">חויב ✓${x.billing.inv ? ` · חשבונית ${esc(x.billing.inv)}` : ''}${x.billing.by?` · ${esc(x.billing.by)}`:''}</div>
