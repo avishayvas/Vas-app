@@ -711,9 +711,12 @@ async function checkOut(){
 }
 /* נוהל: אין סיום יום עבודה בלי יומן עבודה של אותו יום.
    נחשב כמילוי: יומן שהעובד רשם, או יומן של אחר שהעובד רשום בצוות שלו (כמו בבדיקת ההתרעות בערב).
-   פטורים: מנהלי שעות וקבלנים - כמו ברשימת "מי רשם יומן". */
+   פטורים: מנהלי שעות, קבלנים ועובדי משרד ברשימה - כמו ברשימת "מי רשם יומן". */
+const WL_EXEMPT_EXTRA = ['ליאל'];   // עובדי משרד שלא ממלאים יומן עבודה
 function wlExempt(name){
   if (HOURS_ADMINS.includes(name)) return true;
+  const first = String(name||'').trim().split(/\s+/)[0];
+  if (WL_EXEMPT_EXTRA.includes(name) || WL_EXEMPT_EXTRA.includes(first)) return true;
   const m = (S && S.team || []).find(x => x.name === name);
   return !!m && (m.kind === 'קבלן' || /קבלן/.test(m.role || ''));
 }
@@ -1746,17 +1749,52 @@ function alertPopup(list){
   modalShell(red ? 'חריגה בדיווח נוכחות' : 'התרעת נוכחות', `
     <div style="background:${red?'#FDF3F2':'#FBF5EC'};border:1.5px solid ${red?'#B42318':'#A15C07'};border-radius:10px;padding:12px;font-weight:700;color:${red?'#912018':'#7A5A1E'}">${txt}</div>
     <div class="settings-sub" style="margin:12px 0">${red ? 'זו ההתרעה ה-' + n + ' ב-30 יום. זה מצב חריג ולא תקין - <b>הנושא הועבר להנהלה.</b>' : 'התרעה ' + n + ' מתוך 3. בהתרעה השלישית הנושא עובר להנהלה.'}<br>יש לסמן כל יום "התחלת יום עבודה" ו"סיום יום עבודה" בסוף היום.</div>
+    ${alertAbsenceRows(list)}
     <div class="form-actions"><button class="btn-primary" onclick="closeModal()">הבנתי</button></div>`);
 }
+/* מתוך חלון ההתרעה: יום שלא סומנה בו כניסה בכלל אפשר לסמן כחופשה או מילואים.
+   לא ליום עם איחור או בלי יציאה - ביום כזה העובד עבד. */
+function alertAbsenceDays(list){
+  return [...new Set((list||[]).filter(f => f.type === 'in' && !f.late).map(f => f.d))]
+    .filter(d => !absenceOn(USER, d) && !allCheckins().some(c => c.by === USER && c.d === d && !isAbsence(c)));
+}
+function alertAbsenceRows(list){
+  const days = alertAbsenceDays(list);
+  if (!days.length) return '';
+  return `<div class="card-title" style="margin:6px 0 6px">לא עבדת באותו יום?</div>
+    <div class="settings-sub" style="margin-bottom:6px">אם היית בחופשה או במילואים, סמן כאן וההתרעה תבוטל. הסימון נרשם בלו"ז ומופיע למשרד.</div>
+    ${days.map(d => `<div class="mini-task" style="cursor:default;align-items:center">
+      <div style="flex:1" class="mini-task-title">${esc(fmtDate(d))}</div>
+      <div class="act-btns"><button class="btn-tiny" onclick="absenceFromAlert('${d}','חופשה')">חופש</button><button class="btn-tiny" onclick="absenceFromAlert('${d}','מילואים')">מילואים</button></div>
+    </div>`).join('')}`;
+}
+async function absenceFromAlert(d, absType){
+  if (!guardEdit()) return;
+  if (!(strikesOf(USER).some(x => x.d === d && x.type === 'in' && !x.late))){ toastMsg('אין התרעה פתוחה ליום הזה'); return; }
+  if (!confirm('לסמן ' + absType + ' ליום ' + fmtDate(d) + '?')) return;
+  const rec = { id: uid(), kind:'absence', type:'absence', absType, note:'סומן מתוך התרעת נוכחות', grp: uid(), by: USER, d, at: new Date().toISOString(), fromAlert: true };
+  closeModal();
+  try {
+    await CHECKINS_DOC.set({ list: firebase.firestore.FieldValue.arrayUnion(rec) }, { merge: true });
+    CHECKINS.push(rec);
+  } catch(e){ console.error(e); toastMsg('השמירה נכשלה - בדקו חיבור'); return; }
+  pushLog('סימן ' + absType + ' מתוך התרעת נוכחות: ' + fmtDate(d));
+  const sr = await absToSchedule([rec], absType, rec.note);
+  alertSweep(true);
+  render();
+  toastMsg(absType + ' נרשמה ל-' + fmtDate(d) + (sr === 'noworker' ? ' · השם שלך לא נמצא בלו"ז, עדכנו את המשרד' : sr === 'error' ? ' · לא נכנסה ללו"ז, עדכנו את המשרד' : ''));
+}
+function alertReopen(){ alertPopup(strikesOf(USER).map(x => ({ d:x.d, type:x.type, late:x.late }))); }
 function alertBanner(){
   if (READONLY || !USER || isHoursAdmin()) return '';
   const st = strikesOf(USER); if (!st.length) return '';
   const red = (ALERTS.red||{})[USER];
   if (red && daysSince(red.d) < 7) return `<div class="card" style="background:#FDF3F2;border:2px solid #B42318;color:#912018">
     <div style="font-weight: 700;font-size:16px">חריגה בדיווח נוכחות - הועבר להנהלה</div>
-    <div style="font-weight:600;margin-top:4px">${st.length} התרעות ב-30 הימים האחרונים על אי-סימון כניסה/יציאה. זה לא תקין - יש לסמן "התחלת יום עבודה" ו"סיום יום עבודה" בכל יום.</div></div>`;
-  if (st.length >= 3) return `<div class="card" style="background:#FDF3F2;border:2px solid #B42318;color:#912018;font-weight: 700">${st.length} התרעות נוכחות ב-30 יום - הנושא בטיפול ההנהלה.</div>`;
-  return `<div class="card" style="background:#FBF5EC;border:1.5px solid #A15C07;color:#7A5A1E;font-weight:700">יש לך ${st.length} התרעות על אי-דיווח נוכחות. עוד ${3 - st.length} והנושא עובר להנהלה.</div>`;
+    <div style="font-weight:600;margin-top:4px">${st.length} התרעות ב-30 הימים האחרונים על אי-סימון כניסה/יציאה. זה לא תקין - יש לסמן "התחלת יום עבודה" ו"סיום יום עבודה" בכל יום.</div>${alertAbsenceDays(st).length ? `<div style="margin-top:8px"><button class="btn-tiny" onclick="alertReopen()">הייתי בחופש / מילואים</button></div>` : ''}</div>`;
+  if (st.length >= 3) return `<div class="card" style="background:#FDF3F2;border:2px solid #B42318;color:#912018;font-weight: 700">${st.length} התרעות נוכחות ב-30 יום - הנושא בטיפול ההנהלה.${alertAbsenceDays(st).length ? `<div style="margin-top:8px"><button class="btn-tiny" onclick="alertReopen()">הייתי בחופש / מילואים</button></div>` : ''}</div>`;
+  const absBtn = alertAbsenceDays(st).length ? `<div style="margin-top:8px"><button class="btn-tiny" onclick="alertReopen()">הייתי בחופש / מילואים</button></div>` : '';
+  return `<div class="card" style="background:#FBF5EC;border:1.5px solid #A15C07;color:#7A5A1E;font-weight:700">יש לך ${st.length} התרעות על אי-דיווח נוכחות. עוד ${3 - st.length} והנושא עובר להנהלה.${absBtn}</div>`;
 }
 function alertsAdminCard(){
   const team = (S.team||[]).filter(m => !HOURS_ADMINS.includes(m.name) && m.kind !== 'קבלן' && !/קבלן/.test(m.role||''));
