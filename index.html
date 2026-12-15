@@ -4056,8 +4056,66 @@ const wlQty = v => { const n = parseFloat(String(v==null?'':v).replace(',','.'))
 const wlSiteName = l => l.site && l.site.name ? l.site.name : projName(l.projectId);
 
 /* ---------- רשימה ---------- */
+/* סינון יומנים לפי טכנאי ותאריכים */
+let wlfTech = '', wlfFrom = '', wlfTo = '';
+const wlInCrew = (l, n) => (l.crew||[]).some(c => c.name === n);
+function wlTechNames(){
+  const set = new Set();
+  WLOGS.forEach(l => { if (l.createdByName) set.add(l.createdByName); (l.crew||[]).forEach(c => c.name && set.add(c.name)); });
+  return [...set].sort((a,b)=>a.localeCompare(b,'he'));
+}
+function wlFiltered(){
+  return WLOGS.filter(l => {
+    if (!(wlShowAll || l.createdBy === (authUser&&authUser.uid))) return false;
+    if (wlfFrom && (l.date||'') < wlfFrom) return false;
+    if (wlfTo && (l.date||'') > wlfTo) return false;
+    if (wlfTech && l.createdByName !== wlfTech && !wlInCrew(l, wlfTech)) return false;
+    return true;
+  });
+}
+function wlfRange(kind){
+  const t = today();
+  if (kind==='today'){ wlfFrom = t; wlfTo = t; }
+  else if (kind==='week'){ wlfFrom = addDays(t,-6); wlfTo = t; }
+  else if (kind==='month'){ wlfFrom = t.slice(0,8)+'01'; wlfTo = t; }
+  else if (kind==='prev'){ const d = new Date(t.slice(0,8)+'01T12:00:00'); d.setMonth(d.getMonth()-1);
+    const s = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-01';
+    wlfFrom = s; wlfTo = addDays(t.slice(0,8)+'01',-1); }
+  else { wlfFrom = ''; wlfTo = ''; wlfTech = ''; }
+  render();
+}
+function wlFilterCard(){
+  const lbl = 'display:block;font-size:12px;font-weight:700;color:#555B69;margin-bottom:4px';
+  const techSel = wlAdmin() ? `<div style="margin-bottom:8px"><label style="${lbl}">טכנאי</label>
+      <div class="filter-row"><select onchange="wlfTech=this.value;if(this.value)wlShowAll=true;render()">
+        <option value="">כל הטכנאים</option>
+        ${wlTechNames().map(n=>`<option value="${esc(n)}"${n===wlfTech?' selected':''}>${esc(n)}</option>`).join('')}
+      </select></div></div>` : '';
+  const active = wlfTech || wlfFrom || wlfTo;
+  return `<div class="card">
+    <div class="card-title">סינון יומנים</div>
+    ${techSel}
+    <div class="form-2col">
+      <div><label style="${lbl}">מתאריך</label><input type="date" value="${esc(wlfFrom)}" onchange="wlfFrom=this.value;render()"></div>
+      <div><label style="${lbl}">עד תאריך</label><input type="date" value="${esc(wlfTo)}" onchange="wlfTo=this.value;render()"></div>
+    </div>
+    <div class="task-actions" style="margin-top:8px">
+      <button class="btn-tiny" onclick="wlfRange('today')">היום</button>
+      <button class="btn-tiny" onclick="wlfRange('week')">7 ימים</button>
+      <button class="btn-tiny" onclick="wlfRange('month')">החודש</button>
+      <button class="btn-tiny" onclick="wlfRange('prev')">חודש קודם</button>
+      ${active?'<button class="btn-tiny" onclick="wlfRange(\'clear\')">ניקוי סינון</button>':''}
+    </div>
+  </div>`;
+}
 function renderWlog(){
-  const mine = WLOGS.filter(l => wlShowAll || l.createdBy === (authUser&&authUser.uid));
+  const mine = wlFiltered();
+  const filtering = !!(wlfTech || wlfFrom || wlfTo);
+  const hrs = Math.round(mine.reduce((s,l)=>{
+    if (wlfTech){ return s + (l.crew||[]).filter(c=>c.name===wlfTech).reduce((a,c)=>a+crewHours(c),0); }
+    return s + wlTotal(l);
+  },0)*100)/100;
+  const sites = new Set(mine.map(wlSiteName)).size;
   const t = today();
   const todays = WLOGS.filter(l=>l.date===t);
   return `
@@ -4077,9 +4135,12 @@ function renderWlog(){
         <button class="btn-tiny${wlShowAll?' wl-on':''}" onclick="wlShowAll=true;render()">כל הצוות</button>
       </div>
     </div>`:''}
+    ${wlFilterCard()}
     <div class="card">
-      <div class="card-title">יומנים אחרונים (${mine.length})</div>
-      ${mine.length ? mine.slice(0,60).map(wlogCard).join('') : '<div class="empty">אין יומנים להצגה</div>'}
+      <div class="card-title">${filtering?'יומנים בסינון':'יומנים אחרונים'} (${mine.length})</div>
+      ${filtering&&mine.length?`<div class="settings-sub" style="margin:-4px 0 8px">${wlfTech?esc(wlfTech)+' · ':''}${wlfFrom||wlfTo?esc(wlfFrom?fmtDate(wlfFrom):'...')+' עד '+esc(wlfTo?fmtDate(wlfTo):'היום')+' · ':''}${sites} אתרים · ${hrs} שעות${wlfTech?' של '+esc(wlfTech):''}</div>`:''}
+      ${mine.length ? mine.slice(0, filtering ? 300 : 60).map(wlogCard).join('') : '<div class="empty">אין יומנים להצגה</div>'}
+      ${mine.length > (filtering?300:60) ? `<div class="settings-sub">מוצגים ${filtering?300:60} הראשונים. צמצמו את טווח התאריכים כדי לראות את כולם.</div>` : ''}
     </div>`;
 }
 /* מי רשם יומן ביום נתון ומי לא */
