@@ -510,7 +510,7 @@ let tab = 'home';
 let filters = { proj:'all', status:'open', assignee:'all', special:null };
 let callsShowClosed = false;
 let billShowAll = false, billOpen = false, archQ = '';
-let staleOpen = false, alShowAll = false, repOpen = 'daily';
+let staleOpen = false, alShowAll = false, repOpen = 'daily', repTech = '';
 let reportProj = '', reportPerson = '', reportDate = '';
 let billFrom = '', billTo = '';
 let stmtCust = '';
@@ -1605,7 +1605,7 @@ function printCallsReport(){
 /* ==================== PDF / אקסל לכל דוח טקסט ==================== */
 const REPORT_TITLES = { daily:'דוח יומי - בוצע / נותר לביצוע', proj:'דוח פרויקט', person:'תוכנית עבודה לאיש צוות', workday:'דוח נוכחות ושעות', presence:'נוכחות באתרים', billing:'דוח עבודות לחיוב', calls:'דוח קריאות שירות' };
 function reportText(kind){
-  return kind==='calls' ? buildCallsReport() : kind==='workday' ? buildWorkdayReport(wdFrom, wdTo, wdWho) : kind==='presence' ? buildPresenceReport(presFrom, presTo, presWho) : kind==='billing' ? buildBillingReport(billFrom, billTo) : kind==='daily' ? buildDailyReport(reportDate) : kind==='proj' ? buildProjReport(reportProj) : buildPersonReport(reportPerson);
+  return kind==='calls' ? buildCallsReport() : kind==='workday' ? buildWorkdayReport(wdFrom, wdTo, wdWho) : kind==='presence' ? buildPresenceReport(presFrom, presTo, presWho) : kind==='billing' ? buildBillingReport(billFrom, billTo, repTech) : kind==='daily' ? buildDailyReport(reportDate, repTech) : kind==='proj' ? buildProjReport(reportProj, repTech) : buildPersonReport(reportPerson);
 }
 /* מפרק טקסט דוח לשורות: כותרת ראשית, תת-כותרות (*...*), פריטים ושורות המשך */
 function parseReport(text){
@@ -1977,10 +1977,12 @@ function renderHome(){
 }
 function upsellCard(){ return (()=>{ if(!isAdmin()) return '';
       const ups = [...S.tasks.filter(t=>t.upsell).map(t=>({kind:'task', id:t.id, who:t.updatedBy||t.createdBy||'', what:t.upsell, type:t.upsellType||'', amt:parseFloat(t.upsellAmt)||0, d:t.updatedAt||t.created, paid:!!t.upsellPaid})), ...S.calls.filter(c=>c.upsell).map(c=>({kind:'call', id:c.id, who:c.updatedBy||c.createdBy||'', what:c.upsell, type:c.upsellType||'', amt:parseFloat(c.upsellAmt)||0, d:c.updatedAt||c.created, paid:!!c.upsellPaid}))];
-      if(!ups.length) return '';
+      const all = ups.length;
+      if (repTech) ups.splice(0, ups.length, ...ups.filter(u => u.who === repTech));
+      if(!all) return '';
       const pending = ups.filter(u=>!u.paid).length;
       ups.sort((a,b)=>(a.paid===b.paid ? (b.d||'').localeCompare(a.d||'') : (a.paid?1:-1)));
-      return `<div class="card"><div class="card-title" style="color:#2E7D4F">מכירות ולידים לתגמול${pending?` - ${pending} ממתינות`:' - הכל תוגמל ✓'} ${helpBtn('upsell')}</div>` + ups.slice(0,6).map(u=>`
+      return `<div class="card"><div class="card-title" style="color:#2E7D4F">מכירות ולידים לתגמול${pending?` - ${pending} ממתינות`:' - הכל תוגמל ✓'} ${helpBtn('upsell')}</div>` + techSelect() + (ups.length ? '' : '<div class="empty">אין רישומים לטכנאי הזה</div>') + ups.slice(0,20).map(u=>`
         <div class="mini-task tappable" style="${u.paid?'opacity:.5':''}" onclick="${u.kind==='task'?'openTaskForm':'openCallForm'}('${u.id}')"><span class="dot" style="background:${u.paid?'#8A8F9C':'#2E7D4F'}"></span>
         <div style="flex:1"><div class="mini-task-title">${u.type?`[${esc(u.type)}] `:''}${esc(u.what)}${u.amt?` - ${u.amt.toLocaleString()} ₪`:''}</div>
         <div class="mini-task-sub">${esc(u.who)} · ${fmtDate(u.d||'')}</div></div>
@@ -2503,10 +2505,10 @@ async function saveEquip(kind, id){
 }
 
 /* ---------- Reports ---------- */
-function buildProjReport(projId){
+function buildProjReport(projId, tech){
   const p = S.projects.find(x=>x.id===projId);
-  const items = S.tasks.filter(t=>t.projectId===projId && t.status!=='אושר');
-  let msg = `*דוח מצב - ${p?p.name:''}*\n${fmtDate(today())}\n`;
+  const items = S.tasks.filter(t=>t.projectId===projId && t.status!=='אושר' && (!tech || t.assignee===tech));
+  let msg = `*דוח מצב - ${p?p.name:''}${tech ? ' - ' + tech : ''}*\n${fmtDate(today())}\n`;
   if (items.length===0) msg += '\nאין משימות פתוחות';
   else {
     const byLoc = {};
@@ -2548,17 +2550,18 @@ function callShort(c){
   return shortText(parts.join(' · '), 48);
 }
 const urgFlag = u => u === 'דחוף' ? '▫ [דחוף]' : u === 'גבוה' ? '▫ [גבוה]' : '▫';
-function buildDailyReport(d){
+function buildDailyReport(d, tech){
   const dispD = fmtDate(d);
-  const doneT = S.tasks.filter(t => (t.closedAt === d) || (t.updatedAt === d && (t.status === 'בוצע' || t.status === 'אושר')));
-  const doneC = S.calls.filter(c => (c.closedAt === d) || (c.updatedAt === d && c.status === 'נסגרה'));
-  const openT = S.tasks.filter(t => !['בוצע','אושר'].includes(t.status));
-  const openC = S.calls.filter(c => c.status !== 'נסגרה');
-  const newT = S.tasks.filter(t => t.created === d).length;
-  const newC = S.calls.filter(c => c.created === d).length;
-  const ups = [...S.tasks, ...S.calls].filter(x => x.upsell && x.updatedAt === d);
+  const T = tech ? t => tkOf(t, tech) : () => true, C = tech ? c => clOf(c, tech) : () => true;
+  const doneT = S.tasks.filter(t => ((t.closedAt === d) || (t.updatedAt === d && (t.status === 'בוצע' || t.status === 'אושר'))) && T(t));
+  const doneC = S.calls.filter(c => ((c.closedAt === d) || (c.updatedAt === d && c.status === 'נסגרה')) && C(c));
+  const openT = S.tasks.filter(t => !['בוצע','אושר'].includes(t.status) && (!tech || t.assignee === tech));
+  const openC = S.calls.filter(c => c.status !== 'נסגרה' && (!tech || callOf(c, tech)));
+  const newT = tech ? 0 : S.tasks.filter(t => t.created === d).length;
+  const newC = tech ? 0 : S.calls.filter(c => c.created === d).length;
+  const ups = [...S.tasks, ...S.calls].filter(x => x.upsell && x.updatedAt === d && (!tech || (x.updatedBy || x.createdBy) === tech));
 
-  let msg = `*דוח יומי - ${dispD}*\n`;
+  let msg = `*דוח יומי - ${dispD}${tech ? ' - ' + tech : ''}*\n`;
   if (newT || newC) msg += `נפתחו היום: ${newT} משימות, ${newC} קריאות\n`;
 
   msg += `\n*בוצע היום (${doneT.length + doneC.length}):*\n`;
@@ -2607,8 +2610,8 @@ function buildDailyReport(d){
     openC.slice().sort((a,b)=>(UO[a.urgency]??9)-(UO[b.urgency]??9)).forEach(c => { msg += `${urgFlag(c.urgency)} ${c.customer} - ${callShort(c)} (${c.status}${c.technician ? ' · ' + c.technician : ''})\n`; });
   }
 
-  const att = allCheckins().filter(c=>c.d===d && c.t && !isAbsence(c) && (isHoursAdmin() || c.by===USER));
-  const absD = allCheckins().filter(c=>c.d===d && isAbsence(c) && (isHoursAdmin() || c.by===USER));
+  const att = allCheckins().filter(c=>c.d===d && c.t && !isAbsence(c) && (isHoursAdmin() || c.by===USER) && (!tech || c.by===tech));
+  const absD = allCheckins().filter(c=>c.d===d && isAbsence(c) && (isHoursAdmin() || c.by===USER) && (!tech || c.by===tech));
   if (absD.length) msg += `\n*היעדרויות:* ${absD.map(c => c.by + ' (' + (c.absType||'היעדרות') + ')').join(', ')}\n`;
   if (att.length || isHoursAdmin()){
     // שורה אחת לעובד: התחלה-סיום, ורק חריגות. המיקום עצמו נמצא בדוח הנוכחות ובאקסל.
@@ -2624,7 +2627,7 @@ function buildDailyReport(d){
       if (!en && d < today()) flags.push('לא סומן סיום');
       return `${name} ${st || '--:--'}–${en || (d === today() ? 'פעיל' : '--:--')}${flags.length ? ' (' + flags.join(', ') + ')' : ''}`;
     });
-    const missing = isHoursAdmin() && isWorkDay(d) ? alertWorkers().map(m=>m.name).filter(n => !by[n] && !absD.some(c=>c.by===n) && !absenceOn(n, d)) : [];
+    const missing = isHoursAdmin() && isWorkDay(d) ? alertWorkers().map(m=>m.name).filter(n => (!tech || n === tech) && !by[n] && !absD.some(c=>c.by===n) && !absenceOn(n, d)) : [];
     if (lines.length || missing.length){
       msg += `\n*יום עבודה:*\n` + lines.join('\n') + (lines.length ? '\n' : '');
       if (missing.length) msg += `לא החתימו: ${missing.join(', ')}\n`;
@@ -2638,6 +2641,18 @@ function buildDailyReport(d){
 
   msg += `\n_VAS Security - ש.ו טכנולוגיות ביטחון_`;
   return msg;
+}
+/* סינון לפי טכנאי - אותה בחירה בכל הדוחות */
+const tkOf = (t, n) => !!t && (t.assignee === n || t.closedBy === n || (!t.closedBy && t.updatedBy === n));
+const clOf = (c, n) => !!c && (callOf(c, n) || c.closedBy === n);
+const wlOf = (l, n) => !!l && (l.createdByName === n || (l.crew||[]).some(c => c && c.name === n));
+function techSelect(){
+  const names = (S.team||[]).map(m => m.name).filter(n => n && !HOURS_ADMINS.includes(n));
+  return `<label style="display:block;font-size:12px;font-weight:700;color:#555B69;margin:8px 0 4px">טכנאי</label>
+    <div class="filter-row"><select onchange="repTech=this.value;render()">
+      <option value="">כל הטכנאים</option>
+      ${names.map(n => `<option value="${esc(n)}"${n===repTech?' selected':''}>${esc(n)}</option>`).join('')}
+    </select></div>`;
 }
 /* דוחות כאקורדיון: רק דוח אחד פתוח בכל פעם */
 function repToggle(k){ repOpen = repOpen === k ? '' : k; render(); }
@@ -2654,8 +2669,8 @@ function renderReports(){
   if (!billFrom){ billFrom = today().slice(0,8) + '01'; billTo = today(); }
   if (!presFrom){ presFrom = today().slice(0,8) + '01'; presTo = today(); }
   if (!wdFrom){ wdFrom = today().slice(0,8) + '01'; wdTo = today(); }
-  const dailyRep = buildDailyReport(reportDate);
-  const projRep = reportProj ? buildProjReport(reportProj) : '';
+  const dailyRep = buildDailyReport(reportDate, repTech);
+  const projRep = reportProj ? buildProjReport(reportProj, repTech) : '';
   const persRep = reportPerson ? buildPersonReport(reportPerson) : '';
   return `
     ${accCard('calls', callsReportCard())}
@@ -2663,6 +2678,7 @@ function renderReports(){
     ${accCard('daily', `    <div class="card">
       <div class="card-title">דוח יומי - בוצע / נותר לביצוע ${helpBtn('daily')}</div>
       <input type="date" value="${esc(reportDate)}" onchange="reportDate=this.value;render()">
+      ${techSelect()}
       <pre class="report-preview">${esc(dailyRep)}</pre>
       <div class="form-actions">
         <button class="btn-secondary" onclick="copyReport('daily')">העתקה</button>
@@ -2728,7 +2744,8 @@ function renderReports(){
           <div><button class="btn-secondary" style="width:100%" onclick="openCustomerDoc()">הפקת מסמך</button></div>
         </div>`;
       })()}
-      <pre class="report-preview">${esc(buildBillingReport(billFrom, billTo))}</pre>
+      ${techSelect()}
+      <pre class="report-preview">${esc(buildBillingReport(billFrom, billTo, repTech))}</pre>
       <div class="form-actions">
         <button class="btn-secondary" onclick="copyReport('billing')">העתקה</button>
         <button class="btn-secondary" onclick="pdfReport('billing')">PDF</button>
@@ -2742,6 +2759,7 @@ function renderReports(){
       <select onchange="reportProj=this.value;render()">
         ${S.projects.filter(p=>p.active).map(p=>`<option value="${p.id}"${reportProj===p.id?' selected':''}>${esc(p.name)}</option>`).join('')}
       </select>
+      ${techSelect()}
       <pre class="report-preview">${esc(projRep)}</pre>
       <div class="form-actions">
         <button class="btn-secondary" onclick="copyReport('proj')">העתקה</button>
@@ -2769,11 +2787,11 @@ function renderReports(){
 `;
 }
 function copyReport(kind){
-  const text = kind==='calls' ? buildCallsReport() : kind==='workday' ? buildWorkdayReport(wdFrom, wdTo, wdWho) : kind==='presence' ? buildPresenceReport(presFrom, presTo, presWho) : kind==='billing' ? buildBillingReport(billFrom, billTo) : kind==='daily' ? buildDailyReport(reportDate) : kind==='proj' ? buildProjReport(reportProj) : buildPersonReport(reportPerson);
+  const text = kind==='calls' ? buildCallsReport() : kind==='workday' ? buildWorkdayReport(wdFrom, wdTo, wdWho) : kind==='presence' ? buildPresenceReport(presFrom, presTo, presWho) : kind==='billing' ? buildBillingReport(billFrom, billTo, repTech) : kind==='daily' ? buildDailyReport(reportDate, repTech) : kind==='proj' ? buildProjReport(reportProj, repTech) : buildPersonReport(reportPerson);
   copyText(text); toastMsg('הועתק - אפשר להדביק בוואטסאפ');
 }
 function waReport(kind){
-  const text = kind==='calls' ? buildCallsReport() : kind==='workday' ? buildWorkdayReport(wdFrom, wdTo, wdWho) : kind==='presence' ? buildPresenceReport(presFrom, presTo, presWho) : kind==='billing' ? buildBillingReport(billFrom, billTo) : kind==='daily' ? buildDailyReport(reportDate) : kind==='proj' ? buildProjReport(reportProj) : buildPersonReport(reportPerson);
+  const text = kind==='calls' ? buildCallsReport() : kind==='workday' ? buildWorkdayReport(wdFrom, wdTo, wdWho) : kind==='presence' ? buildPresenceReport(presFrom, presTo, presWho) : kind==='billing' ? buildBillingReport(billFrom, billTo, repTech) : kind==='daily' ? buildDailyReport(reportDate, repTech) : kind==='proj' ? buildProjReport(reportProj, repTech) : buildPersonReport(reportPerson);
   window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
 }
 
@@ -3771,10 +3789,11 @@ function exportBillingXlsx(){
     bill ? (bill.state === 'billed' ? 'חויב' : 'ללא חיוב') : 'ממתין לחיוב',
     bill && bill.inv ? bill.inv : '', sign ? 'כן' : ''
   ]);
-  S.tasks.forEach(t => { if ((t.status==='בוצע'||t.status==='אושר') && inRange(t.closedAt||t.updatedAt)) push(projName(t.projectId), t.closedAt||t.updatedAt, t.title + (t.location?' ('+t.location+')':''), t.report||'', t.qty||'', t.closedBy||t.updatedBy||'', t.billing, !!t.signId); });
-  S.calls.forEach(c => { if (c.status==='נסגרה' && inRange(c.closedAt||c.updatedAt)) push(c.customer, c.closedAt||c.updatedAt, c.desc, c.report||'', c.qty||'', c.closedBy||c.updatedBy||'', c.billing, !!c.signId); });
+  const tech = repTech;
+  S.tasks.forEach(t => { if ((t.status==='בוצע'||t.status==='אושר') && inRange(t.closedAt||t.updatedAt) && (!tech || tkOf(t, tech))) push(projName(t.projectId), t.closedAt||t.updatedAt, t.title + (t.location?' ('+t.location+')':''), t.report||'', t.qty||'', t.closedBy||t.updatedBy||'', t.billing, !!t.signId); });
+  S.calls.forEach(c => { if (c.status==='נסגרה' && inRange(c.closedAt||c.updatedAt) && (!tech || clOf(c, tech))) push(c.customer, c.closedAt||c.updatedAt, c.desc, c.report||'', c.qty||'', c.closedBy||c.updatedBy||'', c.billing, !!c.signId); });
   if (rows.length === 1){ toastMsg('אין עבודות בתקופה'); return; }
-  downloadXlsx(rows, 'חיוב', 'vas-billing-' + from + '-to-' + to + '.xlsx');
+  downloadXlsx(rows, 'חיוב', 'vas-billing-' + from + '-to-' + to + (tech ? '-' + tech : '') + '.xlsx');
 }
 function exportPresenceXlsx(){
   if (!isHoursAdmin()){ toastMsg('למנהלים בלבד'); return; }
@@ -3809,18 +3828,18 @@ function exportPresenceXlsx(){
   });
   downloadXlsx(rows, 'נוכחות', 'vas-hours-' + from + '-to-' + to + (person ? '-' + person : '') + '.xlsx');
 }
-function buildBillingReport(from, to){
+function buildBillingReport(from, to, tech){
   const inRange = d => d && d >= from && d <= to;
   const items = [];
   S.tasks.forEach(t => {
-    if ((t.status === 'בוצע' || t.status === 'אושר') && inRange(t.closedAt || t.updatedAt))
+    if ((t.status === 'בוצע' || t.status === 'אושר') && inRange(t.closedAt || t.updatedAt) && (!tech || tkOf(t, tech)))
       items.push({ cust: projName(t.projectId), d: t.closedAt || t.updatedAt, what: t.title + (t.location ? ' (' + t.location + ')' : ''), rep: t.report || '', qty: t.qty || '', by: t.closedBy || t.updatedBy || '', bill: t.billing, sign: !!t.signId });
   });
   S.calls.forEach(c => {
-    if (c.status === 'נסגרה' && inRange(c.closedAt || c.updatedAt))
+    if (c.status === 'נסגרה' && inRange(c.closedAt || c.updatedAt) && (!tech || clOf(c, tech)))
       items.push({ cust: c.customer, d: c.closedAt || c.updatedAt, what: c.desc, rep: c.report || '', qty: c.qty || '', by: c.closedBy || c.updatedBy || '', bill: c.billing, sign: !!c.signId });
   });
-  let msg = `*דוח עבודות לחיוב*\n${fmtDate(from)} - ${fmtDate(to)}\n`;
+  let msg = `*דוח עבודות לחיוב*\n${fmtDate(from)} - ${fmtDate(to)}${tech ? ' · ' + tech : ''}\n`;
   if (!items.length) return msg + '\nאין עבודות שהושלמו בתקופה זו';
   const byCust = {};
   items.forEach(i => (byCust[i.cust] = byCust[i.cust] || []).push(i));
@@ -4504,11 +4523,11 @@ function withExcelJS(cb){
 function wlogReportCard(){
   if (!wlAdmin()) return '';
   if (!wlFrom){ wlFrom = today().slice(0,8) + '01'; wlTo = today(); }
-  const inR = d => d && d >= wlFrom && d <= wlTo;
-  const logs = WLOGS.filter(l=>inR(l.date));
+  const inR = d => d && d >= wlFrom && d <= wlTo, tech = repTech;
+  const logs = WLOGS.filter(l=>inR(l.date) && (!tech || wlOf(l, tech)));
   const lines = logs.reduce((s,l)=>s+(l.work||[]).length,0);
-  const tk = (S.tasks||[]).filter(t=>(t.status==='בוצע'||t.status==='אושר') && inR(t.closedAt||t.updatedAt)).length;
-  const cl = (S.calls||[]).filter(c=>c.status==='נסגרה' && inR(c.closedAt||c.updatedAt)).length;
+  const tk = (S.tasks||[]).filter(t=>(t.status==='בוצע'||t.status==='אושר') && inR(t.closedAt||t.updatedAt) && (!tech || tkOf(t, tech))).length;
+  const cl = (S.calls||[]).filter(c=>c.status==='נסגרה' && inR(c.closedAt||c.updatedAt) && (!tech || clOf(c, tech))).length;
   return `
     <div class="card">
       <div class="card-title">אקסל מפורט לחיוב - יומנים, משימות וקריאות</div>
@@ -4523,6 +4542,7 @@ function wlogReportCard(){
         <button class="btn-tiny" onclick="wlRange(-6)">7 ימים</button>
         <button class="btn-tiny" onclick="wlRangeMonth()">מתחילת החודש</button>
       </div>
+      ${techSelect()}
       <div class="settings-sub" style="margin-top:8px">בתקופה: ${logs.length} יומנים (${lines} שורות עבודה) · ${tk} משימות שהושלמו · ${cl} קריאות שנסגרו</div>
       <div class="form-actions">
         <button class="btn-primary" onclick="exportWlogXlsx()">הורדת האקסל</button>
@@ -4536,10 +4556,10 @@ function wlRangeMonth(){ wlFrom = today().slice(0,8)+'01'; wlTo = today(); rende
 
 function exportWlogXlsx(){
   if (!wlAdmin()){ toastMsg('למנהלים בלבד'); return; }
-  const inR = d => d && d >= wlFrom && d <= wlTo;
-  const logs = WLOGS.filter(l=>inR(l.date)).sort((a,b)=>a.date.localeCompare(b.date)||((a.number||1e9)-(b.number||1e9)));
-  const tasks = (S.tasks||[]).filter(t=>(t.status==='בוצע'||t.status==='אושר') && inR(t.closedAt||t.updatedAt));
-  const calls = (S.calls||[]).filter(c=>c.status==='נסגרה' && inR(c.closedAt||c.updatedAt));
+  const inR = d => d && d >= wlFrom && d <= wlTo, tech = repTech;
+  const logs = WLOGS.filter(l=>inR(l.date) && (!tech || wlOf(l, tech))).sort((a,b)=>a.date.localeCompare(b.date)||((a.number||1e9)-(b.number||1e9)));
+  const tasks = (S.tasks||[]).filter(t=>(t.status==='בוצע'||t.status==='אושר') && inR(t.closedAt||t.updatedAt) && (!tech || tkOf(t, tech)));
+  const calls = (S.calls||[]).filter(c=>c.status==='נסגרה' && inR(c.closedAt||c.updatedAt) && (!tech || clOf(c, tech)));
   if (!logs.length && !tasks.length && !calls.length){ toastMsg('אין נתונים בתקופה'); return; }
   withExcelJS(async () => {
     try {
@@ -4549,7 +4569,7 @@ function exportWlogXlsx(){
       const blob = new Blob([buf], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = 'VAS-לחיוב-' + wlFrom + (wlFrom===wlTo?'':'_'+wlTo) + '.xlsx';
+      a.download = 'VAS-לחיוב-' + wlFrom + (wlFrom===wlTo?'':'_'+wlTo) + (tech ? '-' + tech : '') + '.xlsx';
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
       toastMsg('קובץ האקסל ירד ✓');
