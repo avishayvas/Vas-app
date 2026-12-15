@@ -54,6 +54,9 @@ main { padding: 14px 14px 150px; max-width: 760px; margin: 0 auto; }  /* מרו�
 
 .card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(27,31,42,.07); }
 .card-title { font-weight: 700; font-size: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+.acc-row { padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-weight: 600; color: #1B1F2A; }
+.acc-head { cursor: pointer; }
+.acc-arrow { font-size: 11px; color: #8A8F9C; margin-inline-start: 8px; }
 .urgent-title { color: #B42318; }
 .empty { color: #8A8F9C; font-size: 14px; padding: 8px 0; text-align: center; }
 
@@ -507,6 +510,7 @@ let tab = 'home';
 let filters = { proj:'all', status:'open', assignee:'all', special:null };
 let callsShowClosed = false;
 let billShowAll = false, billOpen = false, archQ = '';
+let staleOpen = false, alShowAll = false, repOpen = 'daily';
 let reportProj = '', reportPerson = '', reportDate = '';
 let billFrom = '', billTo = '';
 let stmtCust = '';
@@ -1802,17 +1806,18 @@ function alertsAdminCard(){
   const rows = team.map(m => ({ m, st: strikesOf(m.name), red: (ALERTS.red||{})[m.name] }));
   const noEmail = team.filter(m => !m.email || isPhoneLogin(m.email));
   const anyAlerts = rows.some(r => r.st.length);
+  const shown = alShowAll ? rows : rows.filter(r => r.st.length || ex[r.m.name]);
   return `<div class="card">
-    <div class="card-title">התרעות נוכחות (30 יום)</div>
-    <div class="settings-sub" style="margin:-4px 0 8px">התרעה רק על יום שלא הוחתמה בו כניסה או יציאה בכלל - לא על שעות ואיחורים · ההתרעה מוצגת לעובד באפליקציה · כל 3 התרעות → חריגה אדומה${ALERTS.updated && Object.values(ALERTS.strikes||{}).flat().some(x=>!x.src)?' · גם במייל':' · מיילים: עוד לא הותקן'}</div>
-    ${rows.map(r => `<div class="al-row${r.st.length >= 3 ? ' red' : ''}">
+    <div class="card-title"><span>התרעות נוכחות (30 יום)${anyAlerts ? '' : ' · הכל תקין'}</span><button class="btn-tiny" onclick="alShowAll=!alShowAll;render()">${alShowAll ? 'הסתר ▲' : 'כל הצוות ▼'}</button></div>
+    ${alShowAll ? `<div class="settings-sub" style="margin:-4px 0 8px">התרעה על יום שלא הוחתמה בו כניסה או יציאה. כל 3 התרעות - חריגה אדומה להנהלה.</div>` : ''}
+    ${shown.map(r => `<div class="al-row${r.st.length >= 3 ? ' red' : ''}">
       <span class="al-name">${esc(r.m.name)}</span>
       <span class="al-n">${r.st.length ? (r.st.length >= 3 ? '' : '') + r.st.length + ' התרעות' : '<span style="color:#2E7D4F">✓ תקין</span>'}${r.st.length ? `<small>${r.st.slice(-3).map(x => fmtDate(x.d).slice(0,5) + ' ' + strikeLabel(x)).join(' · ')}</small>` : ''}</span>
       <span class="al-btns">
         <button class="btn-tiny${ex[r.m.name]?' ok':''}" onclick="alertExempt('${esc(r.m.name)}')">${ex[r.m.name]?'✓ פטור היום':'פטור היום'}</button>
         ${r.st.length?`<button class="btn-tiny" onclick="alertReset('${esc(r.m.name)}')">איפוס</button>`:''}
       </span></div>`).join('')}
-    ${noEmail.length ? `<div class="settings-sub" style="color:#912018;margin-top:6px">בלי מייל בצוות (לא יקבלו התרעה): ${noEmail.map(m=>esc(m.name)).join(', ')}</div>` : ''}
+    ${noEmail.length && alShowAll ? `<div class="settings-sub" style="color:#912018;margin-top:6px">בלי מייל בצוות (לא יקבלו התרעה): ${noEmail.map(m=>esc(m.name)).join(', ')}</div>` : ''}
   </div>`;
 }
 function alertExempt(name){
@@ -1917,8 +1922,9 @@ function renderHome(){
           <div class="kpi-label">${stale.length ? 'באיחור - מעל ' + STALE_DAYS + ' ימים' : 'אין חריגות'}</div>
         </div>
       </div>
-      ${stale.length ? `<div class="card stale-card" id="staleCard">
-        <div class="card-title" style="color:#912018">חורגים - ${STALE_DAYS} ימים ומעלה בלי מענה (${stale.length})</div>
+      ${stale.length && !staleOpen ? `<div class="card" id="staleCard" style="padding:10px 14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;color:#912018" onclick="staleOpen=true;render()"><span style="font-weight:600">חורגים - ${STALE_DAYS} ימים ומעלה בלי מענה (${stale.length})</span><span class="btn-tiny">הצג ▼</span></div>` : ''}
+      ${stale.length && staleOpen ? `<div class="card stale-card" id="staleCard">
+        <div class="card-title" style="color:#912018"><span>חורגים - ${STALE_DAYS} ימים ומעלה בלי מענה (${stale.length})</span><button class="btn-tiny" onclick="staleOpen=false;render()">הסתר ▲</button></div>
         ${stale.slice(0, 10).map(x=>`<div class="stale-row" onclick="${x.kind==='task'?`openTaskForm('${x.id}')`:`openCallForm('${x.id}')`}">
           <span class="stale-days">${x.days}<small>ימים</small></span>
           <span class="stale-body"><b>${x.kind==='task'?'':''} ${esc(x.label)}</b><span>${esc(x.why)}${x.who?' · '+esc(x.who):' · לא שובץ'}</span></span>
@@ -1928,26 +1934,6 @@ function renderHome(){
     })()}
     ${isAdmin() ? pendingCard() : ''}
     ${myDayCard()}
-    <div class="card">
-      <div class="card-title">פתוחות לפי פרויקט</div>
-      ${byProj.length===0 ? '<div class="empty">אין משימות עדיין - התחילו בלשונית משימות</div>' :
-        byProj.map(p=>`
-          <div class="proj-bar-row">
-            <div class="proj-bar-name">${esc(p.name)}</div>
-            <div class="proj-bar-track"><div class="proj-bar-fill" style="width:${(p.open/maxOpen)*100}%"></div></div>
-            <div class="proj-bar-num">${p.open}</div>
-          </div>`).join('')}
-    </div>
-    ${urgent.length ? `
-      <div class="card">
-        <div class="card-title urgent-title">דחוף עכשיו</div>
-        ${urgent.map(t=>`
-          <div class="mini-task" onclick="kpiGo('urgent')">
-            <span class="dot" style="background:${URGENCY_COLORS[t.urgency]}"></span>
-            <div><div class="mini-task-title">${esc(t.title)}</div>
-            <div class="mini-task-sub">${esc(projName(t.projectId))} · ${esc(t.assignee||'לא שובץ')}</div></div>
-          </div>`).join('')}
-      </div>` : ''}
     ${(()=>{ if(!isAdmin()) return '';
       const rets = [
         ...S.tasks.filter(t=>t.status==='המשך טיפול'&&t.contDate&&t.contDate<=today()).map(t=>({label:projName(t.projectId)+' - '+t.title,cd:t.contDate,by:t.assignee,kind:'task',id:t.id})),
@@ -1969,28 +1955,6 @@ function renderHome(){
         <button class="btn-mini" style="background:#2E7D4F" onclick="event.stopPropagation();sendClientUpdate('${c.id}')">שלח</button></div>`).join('') + `</div>`;
     })()}
     ${(()=>{ if(!isAdmin()) return '';
-      const reqs = [...S.tasks.filter(t=>t.claimReq).map(t=>({x:t,kind:'task',label:t.title})), ...S.calls.filter(c=>c.claimReq).map(c=>({x:c,kind:'call',label:c.customer}))];
-      if(!reqs.length) return '';
-      return `<div class="card"><div class="card-title" style="color:#1E4E79">בקשות ממתינות לאישורך ${helpBtn('claim')}</div>` + reqs.map(r=>`
-        <div class="mini-task tappable" onclick="${r.kind==='task'?'openTaskForm':'openCallForm'}('${r.x.id}')"><span class="dot" style="background:#1E4E79"></span>
-        <div style="flex:1"><div class="mini-task-title">${esc(r.x.claimReq.by)} מבקש: ${esc(r.label)}</div>
-        <div class="claim-row" style="margin-top:6px;border:none;background:none;padding:0">
-        <button class="btn-mini" style="background:#2E7D4F" onclick="event.stopPropagation();approveClaim('${r.kind}','${r.x.id}')">✓ אישור</button>
-        <button class="btn-mini" style="background:#B42318" onclick="event.stopPropagation();denyClaim('${r.kind}','${r.x.id}')">✕ דחייה</button>
-        </div></div></div>`).join('') + `</div>`;
-    })()}
-    ${(()=>{ if(!isAdmin()) return '';
-      const ups = [...S.tasks.filter(t=>t.upsell).map(t=>({kind:'task', id:t.id, who:t.updatedBy||t.createdBy||'', what:t.upsell, type:t.upsellType||'', amt:parseFloat(t.upsellAmt)||0, d:t.updatedAt||t.created, paid:!!t.upsellPaid})), ...S.calls.filter(c=>c.upsell).map(c=>({kind:'call', id:c.id, who:c.updatedBy||c.createdBy||'', what:c.upsell, type:c.upsellType||'', amt:parseFloat(c.upsellAmt)||0, d:c.updatedAt||c.created, paid:!!c.upsellPaid}))];
-      if(!ups.length) return '';
-      const pending = ups.filter(u=>!u.paid).length;
-      ups.sort((a,b)=>(a.paid===b.paid ? (b.d||'').localeCompare(a.d||'') : (a.paid?1:-1)));
-      return `<div class="card"><div class="card-title" style="color:#2E7D4F">מכירות ולידים לתגמול${pending?` - ${pending} ממתינות`:' - הכל תוגמל ✓'} ${helpBtn('upsell')}</div>` + ups.slice(0,6).map(u=>`
-        <div class="mini-task tappable" style="${u.paid?'opacity:.5':''}" onclick="${u.kind==='task'?'openTaskForm':'openCallForm'}('${u.id}')"><span class="dot" style="background:${u.paid?'#8A8F9C':'#2E7D4F'}"></span>
-        <div style="flex:1"><div class="mini-task-title">${u.type?`[${esc(u.type)}] `:''}${esc(u.what)}${u.amt?` - ${u.amt.toLocaleString()} ₪`:''}</div>
-        <div class="mini-task-sub">${esc(u.who)} · ${fmtDate(u.d||'')}</div></div>
-        <button class="btn-mini" style="background:${u.paid?'#8A8F9C':'#2E7D4F'}" onclick="event.stopPropagation();toggleUpsellPaid('${u.kind}','${u.id}')">${u.paid?'תוגמל ✓':'סמן כתוגמל'}</button></div>`).join('') + `</div>`;
-    })()}
-    ${(()=>{ if(!isAdmin()) return '';
       const bills = [
         ...S.tasks.filter(t=>['בוצע','אושר'].includes(t.status) && !t.billing).map(t=>({kind:'task', id:t.id, what:t.title, cust:projName(t.projectId), by:t.closedBy||t.updatedBy||'', d:t.closedAt||t.updatedAt||''})),
         ...S.calls.filter(c=>c.status==='נסגרה' && !c.billing).map(c=>({kind:'call', id:c.id, what:c.desc, cust:c.customer, by:c.closedBy||c.updatedBy||'', d:c.closedAt||c.updatedAt||''}))
@@ -2009,17 +1973,19 @@ function renderHome(){
         ${bills.length>4?`<button class="btn-secondary" style="width:100%;margin-top:8px" onclick="billShowAll=!billShowAll;render()">${billShowAll?'▲ הצג פחות':'▼ הצג את כל '+bills.length}</button>`:''}
       </div>`;
     })()}
-    <div class="card">
-      <div class="card-title">קריאות שירות פתוחות</div>
-      ${openCalls.length===0 ? '<div class="empty">אין קריאות פתוחות </div>' :
-        openCalls.slice(0,5).map(c=>`
-          <div class="mini-task" onclick="goTab('calls')">
-            <span class="dot" style="background:${CALL_STATUS_COLORS[c.status]}"></span>
-            <div><div class="mini-task-title">${esc(c.customer)} - ${esc(c.desc)}</div>
-            <div class="mini-task-sub">${esc(c.status)} · ${esc(c.technician||'לא שובץ')}</div></div>
-          </div>`).join('')}
-    </div>`;
+`;
 }
+function upsellCard(){ return (()=>{ if(!isAdmin()) return '';
+      const ups = [...S.tasks.filter(t=>t.upsell).map(t=>({kind:'task', id:t.id, who:t.updatedBy||t.createdBy||'', what:t.upsell, type:t.upsellType||'', amt:parseFloat(t.upsellAmt)||0, d:t.updatedAt||t.created, paid:!!t.upsellPaid})), ...S.calls.filter(c=>c.upsell).map(c=>({kind:'call', id:c.id, who:c.updatedBy||c.createdBy||'', what:c.upsell, type:c.upsellType||'', amt:parseFloat(c.upsellAmt)||0, d:c.updatedAt||c.created, paid:!!c.upsellPaid}))];
+      if(!ups.length) return '';
+      const pending = ups.filter(u=>!u.paid).length;
+      ups.sort((a,b)=>(a.paid===b.paid ? (b.d||'').localeCompare(a.d||'') : (a.paid?1:-1)));
+      return `<div class="card"><div class="card-title" style="color:#2E7D4F">מכירות ולידים לתגמול${pending?` - ${pending} ממתינות`:' - הכל תוגמל ✓'} ${helpBtn('upsell')}</div>` + ups.slice(0,6).map(u=>`
+        <div class="mini-task tappable" style="${u.paid?'opacity:.5':''}" onclick="${u.kind==='task'?'openTaskForm':'openCallForm'}('${u.id}')"><span class="dot" style="background:${u.paid?'#8A8F9C':'#2E7D4F'}"></span>
+        <div style="flex:1"><div class="mini-task-title">${u.type?`[${esc(u.type)}] `:''}${esc(u.what)}${u.amt?` - ${u.amt.toLocaleString()} ₪`:''}</div>
+        <div class="mini-task-sub">${esc(u.who)} · ${fmtDate(u.d||'')}</div></div>
+        <button class="btn-mini" style="background:${u.paid?'#8A8F9C':'#2E7D4F'}" onclick="event.stopPropagation();toggleUpsellPaid('${u.kind}','${u.id}')">${u.paid?'תוגמל ✓':'סמן כתוגמל'}</button></div>`).join('') + `</div>`;
+    })(); }
 function myDayCard(){
   if (!USER || READONLY) return '';
   const rows = [
@@ -2059,6 +2025,7 @@ function billPending(){
 }
 function kpiGo(kind){
   if (kind === 'bill' && !billOpen){ billOpen = true; render(); }
+  if (kind === 'stale' && !staleOpen){ staleOpen = true; render(); }
   if (kind === 'stale' || kind === 'bill'){ const el = document.getElementById(kind==='stale'?'staleCard':'billCard'); if (el) el.scrollIntoView({ behavior:'smooth', block:'start' }); return; }
   if (kind === 'calls'){ callsShowClosed = false; callSearch = ''; goTab('calls'); return; }
   filters.proj = 'all'; filters.assignee = 'all';
@@ -2643,21 +2610,25 @@ function buildDailyReport(d){
   const att = allCheckins().filter(c=>c.d===d && c.t && !isAbsence(c) && (isHoursAdmin() || c.by===USER));
   const absD = allCheckins().filter(c=>c.d===d && isAbsence(c) && (isHoursAdmin() || c.by===USER));
   if (absD.length) msg += `\n*היעדרויות:* ${absD.map(c => c.by + ' (' + (c.absType||'היעדרות') + ')').join(', ')}\n`;
-  if (att.length){
-    msg += `\n*יום עבודה:*\n`;
-    att.forEach(c => {
-      msg += `${c.type==='in'?'▶':'■'} ${c.by} - ${c.type==='in'?'התחלה':'סיום'} ${c.t}${c.site?' · '+c.site:''}`;
-      if (c.lat) msg += `\nמפה: https://maps.google.com/?q=${c.lat},${c.lng}`;
-      if (c.noGps) msg += ' ללא GPS';
-      msg += `\n`;
+  if (att.length || isHoursAdmin()){
+    // שורה אחת לעובד: התחלה-סיום, ורק חריגות. המיקום עצמו נמצא בדוח הנוכחות ובאקסל.
+    const by = {};
+    att.forEach(c => { (by[c.by] = by[c.by] || []).push(c); });
+    const lines = Object.keys(by).sort((x,y)=>x.localeCompare(y,'he')).map(name => {
+      const ev = by[name].sort((x,y)=>(x.t||'').localeCompare(y.t||''));
+      const ins = ev.filter(e=>e.type==='in'), outs = ev.filter(e=>e.type==='out');
+      const st = ins.length ? ins[0].t : '', en = outs.length ? outs[outs.length-1].t : '';
+      const flags = [];
+      if (st && st > '08:30' && !HOURS_ADMINS.includes(name)) flags.push('איחור');
+      if (ev.some(e=>e.noGps)) flags.push('ללא מיקום');
+      if (!en && d < today()) flags.push('לא סומן סיום');
+      return `${name} ${st || '--:--'}–${en || (d === today() ? 'פעיל' : '--:--')}${flags.length ? ' (' + flags.join(', ') + ')' : ''}`;
     });
-  }
-  const pres = [];
-  S.tasks.forEach(t => (t.presence||[]).forEach(p => { if (p.d === d) pres.push({ by:p.by, type:p.type, t:p.t, where: projName(t.projectId) + (t.location ? ' · ' + t.location : '') }); }));
-  S.calls.forEach(c => (c.presence||[]).forEach(p => { if (p.d === d) pres.push({ by:p.by, type:p.type, t:p.t, where: c.customer }); }));
-  if (pres.length && isHoursAdmin()){
-    msg += `\n*נוכחות באתרים:*\n`;
-    pres.sort((a,b)=>a.t.localeCompare(b.t)).forEach(p => { msg += `▫ ${p.by} - ${p.type==='in'?'הגעה':'סיום'} ${p.t} · ${p.where}\n`; });
+    const missing = isHoursAdmin() && isWorkDay(d) ? alertWorkers().map(m=>m.name).filter(n => !by[n] && !absD.some(c=>c.by===n) && !absenceOn(n, d)) : [];
+    if (lines.length || missing.length){
+      msg += `\n*יום עבודה:*\n` + lines.join('\n') + (lines.length ? '\n' : '');
+      if (missing.length) msg += `לא החתימו: ${missing.join(', ')}\n`;
+    }
   }
 
   if (ups.length) {
@@ -2668,6 +2639,16 @@ function buildDailyReport(d){
   msg += `\n_VAS Security - ש.ו טכנולוגיות ביטחון_`;
   return msg;
 }
+/* דוחות כאקורדיון: רק דוח אחד פתוח בכל פעם */
+function repToggle(k){ repOpen = repOpen === k ? '' : k; render(); }
+function accCard(key, html){
+  if (!html) return '';
+  const m = html.match(/<div class="card-title"[^>]*>([\s\S]*?)<\/div>/);
+  const title = m ? m[1].replace(/<button[\s\S]*?<\/button>/g, '').replace(/<[^>]+>/g, '').trim() : key;
+  if (repOpen !== key) return `<div class="card acc-row" onclick="repToggle('${key}')"><span>${title}</span><span class="acc-arrow">▼</span></div>`;
+  return html.replace(/<div class="card-title"([^>]*)>([\s\S]*?)<\/div>/, (all, attrs, inner) =>
+    `<div class="card-title acc-head"${attrs} onclick="repToggle('${key}')"><span>${inner}</span><span class="acc-arrow">▲</span></div>`);
+}
 function renderReports(){
   if (!reportDate) reportDate = today();
   if (!billFrom){ billFrom = today().slice(0,8) + '01'; billTo = today(); }
@@ -2677,9 +2658,9 @@ function renderReports(){
   const projRep = reportProj ? buildProjReport(reportProj) : '';
   const persRep = reportPerson ? buildPersonReport(reportPerson) : '';
   return `
-    ${callsReportCard()}
-    ${wlogReportCard()}
-    <div class="card">
+    ${accCard('calls', callsReportCard())}
+    ${accCard('wlogx', wlogReportCard())}
+    ${accCard('daily', `    <div class="card">
       <div class="card-title">דוח יומי - בוצע / נותר לביצוע ${helpBtn('daily')}</div>
       <input type="date" value="${esc(reportDate)}" onchange="reportDate=this.value;render()">
       <pre class="report-preview">${esc(dailyRep)}</pre>
@@ -2689,9 +2670,9 @@ function renderReports(){
         <button class="btn-secondary" onclick="xlsxReport('daily')">אקסל</button>
         <button class="btn-primary" onclick="waReport('daily')">שליחה בוואטסאפ</button>
       </div>
-    </div>
+    </div>`)}
     ${isHoursAdmin()?`
-    <div class="card">
+    ${accCard('workday', `    <div class="card">
       <div class="card-title">דוח נוכחות ושעות - התחלה וסיום יום ${helpBtn('workday')}</div>
       <div class="form-2col">
         <div><label style="display:block;font-size:12px;font-weight:700;color:#555B69;margin-bottom:4px">מתאריך</label><input type="date" value="${esc(wdFrom)}" onchange="wdFrom=this.value;render()"></div>
@@ -2709,8 +2690,8 @@ function renderReports(){
         <button class="btn-secondary" onclick="exportWorkdayXlsx()">אקסל</button>
         <button class="btn-primary" onclick="waReport('workday')">וואטסאפ</button>
       </div>
-    </div>
-    <div class="card">
+    </div>`)}
+    ${accCard('presence', `    <div class="card">
       <div class="card-title">נוכחות באתרים (לפי משימות וקריאות) ${helpBtn('presence')}</div>
       <div class="form-2col">
         <div><label style="display:block;font-size:12px;font-weight:700;color:#555B69;margin-bottom:4px">מתאריך</label><input type="date" value="${esc(presFrom)}" onchange="presFrom=this.value;render()"></div>
@@ -2728,9 +2709,9 @@ function renderReports(){
         <button class="btn-secondary" onclick="exportPresenceXlsx()">אקסל</button>
         <button class="btn-primary" onclick="waReport('presence')">וואטסאפ</button>
       </div>
-    </div>
+    </div>`)}
     `:''}${isAdmin()?`
-    <div class="card">
+    ${accCard('billing', `    <div class="card">
       <div class="card-title">דוח עבודות לחיוב ${helpBtn('billing')}</div>
       <div class="form-2col">
         <div><label style="display:block;font-size:12px;font-weight:700;color:#555B69;margin-bottom:4px">מתאריך</label><input type="date" value="${esc(billFrom)}" onchange="billFrom=this.value;render()"></div>
@@ -2755,8 +2736,8 @@ function renderReports(){
         <button class="btn-secondary" onclick="exportBillingXlsx()">אקסל</button>
         <button class="btn-primary" onclick="waReport('billing')">וואטסאפ</button>
       </div>
-    </div>`:''}
-    <div class="card">
+    </div>`)}`:''}
+    ${accCard('proj', `    <div class="card">
       <div class="card-title">דוח מצב לפרויקט</div>
       <select onchange="reportProj=this.value;render()">
         ${S.projects.filter(p=>p.active).map(p=>`<option value="${p.id}"${reportProj===p.id?' selected':''}>${esc(p.name)}</option>`).join('')}
@@ -2768,8 +2749,8 @@ function renderReports(){
         <button class="btn-secondary" onclick="xlsxReport('proj')">אקסל</button>
         <button class="btn-primary" onclick="waReport('proj')">שליחה בוואטסאפ</button>
       </div>
-    </div>
-    <div class="card">
+    </div>`)}
+    ${accCard('person', `    <div class="card">
       <div class="card-title">תוכנית עבודה לאיש צוות</div>
       <select onchange="reportPerson=this.value;render()">
         <option value="">בחרו איש צוות…</option>
@@ -2783,7 +2764,9 @@ function renderReports(){
         <button class="btn-secondary" onclick="xlsxReport('person')">אקסל</button>
           <button class="btn-primary" onclick="waReport('person')">שליחה בוואטסאפ</button>
         </div>`:''}
-    </div>`;
+    </div>`)}
+    ${isAdmin() ? accCard('upsell', upsellCard()) : ''}
+`;
 }
 function copyReport(kind){
   const text = kind==='calls' ? buildCallsReport() : kind==='workday' ? buildWorkdayReport(wdFrom, wdTo, wdWho) : kind==='presence' ? buildPresenceReport(presFrom, presTo, presWho) : kind==='billing' ? buildBillingReport(billFrom, billTo) : kind==='daily' ? buildDailyReport(reportDate) : kind==='proj' ? buildProjReport(reportProj) : buildPersonReport(reportPerson);
