@@ -1197,9 +1197,11 @@ function wkKey(n){ return String(n||'').replace(/["'׳״.]/g,'').trim().split(/\
 function schedWorkerFor(name, ws){
   ws = ws || (SCHED && SCHED.workers) || [];
   if (!name) return null;
-  const exact = ws.find(w => w.name === name); if (exact) return exact;
+  const norm = x => String(x || '').replace(/["'׳״.\-]/g, ' ').replace(/\s+/g, ' ').trim();
+  const live = ws.filter(w => !w.archived), pool = live.length ? live : ws;
+  const exact = pool.find(w => norm(w.name) === norm(name) || (w.aliases || []).some(a => norm(a) === norm(name))); if (exact) return exact;
   const k = wkKey(name); if (!k) return null;
-  const byFirst = ws.filter(w => wkKey(w.name) === k);
+  const byFirst = pool.filter(w => wkKey(w.name) === k);
   return byFirst.length === 1 ? byFirst[0] : null;
 }
 function wkMyWorkerIds(){ const w = schedWorkerFor(USER); return w ? [w.id] : []; }
